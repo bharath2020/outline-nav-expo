@@ -1,61 +1,123 @@
 import SwiftUI
 
-/// The pushed, full-window screen: the topic's outline on the left and the
-/// selected item's detail on the right.
+/// The pushed, full-window screen: a topic's outline and the selected item's detail.
+///
+/// Regular width shows them side by side. Compact width (a narrow window) pushes
+/// the detail on the app's `NavigationStack` instead, because a split view that
+/// starts collapsed inside a stack shows a blank screen.
 struct OutlineScreen: View {
     let topic: Topic
+    let isRegular: Bool
     @State private var selection: Item.ID?
-    @State private var columnVisibility = NavigationSplitViewVisibility.all
-    @Environment(\.dismiss) private var dismiss
 
-    init(route: OutlineRoute) {
+    init(route: OutlineRoute, isRegular: Bool) {
         topic = route.topic
+        self.isRegular = isRegular
         _selection = State(initialValue: route.itemID)
     }
 
+    /// The detail to push in compact width. It is `nil` in regular width, so
+    /// widening the window pops the detail and keeps the selection.
+    private var pushedItemID: Binding<Item.ID?> {
+        Binding {
+            isRegular ? nil : selection
+        } set: { itemID in
+            if !isRegular { selection = itemID }
+        }
+    }
+
+    var body: some View {
+        Group {
+            if isRegular {
+                OutlineSplitView(topic: topic, selection: $selection)
+            } else {
+                OutlineList(topic: topic, selection: $selection)
+            }
+        }
+        .navigationDestination(item: pushedItemID) { itemID in
+            SelectedItemView(topic: topic, itemID: itemID)
+        }
+    }
+}
+
+private struct OutlineSplitView: View {
+    let topic: Topic
+    @Binding var selection: Item.ID?
+    @State private var columnVisibility = NavigationSplitViewVisibility.all
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            List(topic.items, children: \.children, selection: $selection) { item in
-                Label(item.title, systemImage: item.symbol)
-            }
-            .listStyle(.sidebar)
-            .navigationTitle(topic.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    BackButton(action: dismiss.callAsFunction)
+            OutlineList(topic: topic, selection: $selection)
+                .toolbar(removing: .sidebarToggle)
+                .toolbar {
+                    OutlineToolbar(columnVisibility: $columnVisibility, dismiss: dismiss)
                 }
-            }
         } detail: {
-            Group {
-                if let selection, let item = topic.items.item(withID: selection) {
-                    ItemDetailView(item: item)
-                } else {
-                    ContentUnavailableView("Select an Item", systemImage: topic.symbol)
-                }
-            }
-            .toolbar {
-                // The outline's Back button goes away with the outline.
-                if columnVisibility == .detailOnly {
-                    ToolbarItem(placement: .topBarLeading) {
-                        BackButton(action: dismiss.callAsFunction)
+            SelectedItemView(topic: topic, itemID: selection)
+                .toolbar {
+                    // Takes over from the outline's toolbar while the outline is hidden.
+                    if columnVisibility == .detailOnly {
+                        OutlineToolbar(columnVisibility: $columnVisibility, dismiss: dismiss)
                     }
                 }
-            }
         }
         // The stack's own bar would add a second row above the column bars.
         .toolbarVisibility(.hidden, for: .navigationBar)
     }
 }
 
-private struct BackButton: View {
-    let action: () -> Void
+/// Back to the tabs, then the sidebar toggle. The system's own toggle is removed
+/// because it always comes before Back when the outline is hidden.
+private struct OutlineToolbar: ToolbarContent {
+    @Binding var columnVisibility: NavigationSplitViewVisibility
+    let dismiss: DismissAction
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Back", systemImage: "chevron.backward") {
+                dismiss()
+            }
+        }
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Toggle Sidebar", systemImage: "sidebar.leading") {
+                withAnimation {
+                    columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly
+                }
+            }
+        }
+    }
+}
+
+private struct OutlineList: View {
+    let topic: Topic
+    @Binding var selection: Item.ID?
 
     var body: some View {
-        Button("Back", systemImage: "chevron.backward", action: action)
+        List(topic.items, children: \.children, selection: $selection) { item in
+            Label(item.title, systemImage: item.symbol)
+        }
+        .listStyle(.sidebar)
+        .navigationTitle(topic.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct SelectedItemView: View {
+    let topic: Topic
+    let itemID: Item.ID?
+
+    var body: some View {
+        if let itemID, let item = topic.items.item(withID: itemID) {
+            ItemDetailView(item: item)
+        } else {
+            ContentUnavailableView("Select an Item", systemImage: topic.symbol)
+        }
     }
 }
 
 #Preview {
-    OutlineScreen(route: OutlineRoute(topic: .space, itemID: "inner"))
+    NavigationStack {
+        OutlineScreen(route: OutlineRoute(topic: .space, itemID: "inner"), isRegular: true)
+    }
 }

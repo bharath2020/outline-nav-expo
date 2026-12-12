@@ -35,6 +35,6 @@ xcodebuild -project OutlineNav.xcodeproj -scheme OutlineNav \
 | --- | --- |
 | `Views/RootView.swift` | `NavigationStack` around the `TabView`, which is what lets a push cover the tabs |
 | `Views/ItemListView.swift` | The list in each tab |
-| `Views/OutlineScreen.swift` | The pushed `NavigationSplitView` with the outline |
+| `Views/OutlineScreen.swift` | The pushed screen: a `NavigationSplitView`, or outline then detail in a narrow window |
 | `Views/ItemDetailView.swift` | Detail for the selected item |
 | `Models/` | `Item`, `Topic` (the tabs), and the mock data |

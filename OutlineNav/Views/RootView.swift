@@ -5,6 +5,8 @@ import SwiftUI
 /// returns to the same tab and list position.
 struct RootView: View {
     @State private var selectedTopic = Topic.space
+    /// Read here because a screen covered by a push doesn't see window size changes.
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         NavigationStack {
@@ -19,7 +21,7 @@ struct RootView: View {
             .navigationTitle(selectedTopic.title)
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: OutlineRoute.self) { route in
-                OutlineScreen(route: route)
+                OutlineScreen(route: route, isRegular: horizontalSizeClass == .regular)
             }
         }
     }
