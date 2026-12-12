@@ -1,0 +1,40 @@
+# Outline Nav
+
+A small native SwiftUI app for iPad. It uses mock data only.
+
+- Four tabs (Space, Recipes, Travel, Music) in a `TabView` with the
+  `.sidebarAdaptable` style. The button at the edge of the tab bar changes it to
+  a sidebar and back.
+- Each tab shows a list of items. Tap an item to push a screen that covers the
+  full window, tab bar or sidebar included.
+- The pushed screen shows an outline of the tab's items on the left and the
+  selected item's detail on the right. Tap a row to select it. Tap its arrow to
+  expand it. The Back button returns to the same tab.
+
+## Open and run
+
+You need Xcode 27 or later and an iPad simulator or device with iOS 27.0 or later.
+
+1. Open `OutlineNav.xcodeproj`.
+2. Select the **OutlineNav** scheme and an iPad simulator.
+3. Press **Run** (⌘R).
+
+To run on a real iPad, first select your team in the target's
+**Signing & Capabilities** tab, and change the bundle identifier if necessary.
+
+To build from the command line:
+
+```sh
+xcodebuild -project OutlineNav.xcodeproj -scheme OutlineNav \
+  -destination 'generic/platform=iOS Simulator' build
+```
+
+## Code
+
+| File | Purpose |
+| --- | --- |
+| `Views/RootView.swift` | `NavigationStack` around the `TabView`, which is what lets a push cover the tabs |
+| `Views/ItemListView.swift` | The list in each tab |
+| `Views/OutlineScreen.swift` | The pushed `NavigationSplitView` with the outline |
+| `Views/ItemDetailView.swift` | Detail for the selected item |
+| `Models/` | `Item`, `Topic` (the tabs), and the mock data |
