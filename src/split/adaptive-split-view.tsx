@@ -70,7 +70,7 @@ export function AdaptiveSplitView({
   onHome,
 }: AdaptiveSplitViewProps) {
   const { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility } =
-    useColumns(onCompactColumnChange);
+    useColumns(compactColumn, onCompactColumnChange);
   const isSidebarHidden = !isCompact && visibility === 'detailOnly';
 
   const home = onHome ? [<IconButton key="home" label="Home" icon="house" onPress={onHome} />] : [];
@@ -89,7 +89,9 @@ export function AdaptiveSplitView({
   const trailing = [...sidebarTrailing, ...toggle];
 
   return (
-    <SplitViewContext value={{ relocatedButtons: isSidebarHidden ? [...home, ...toggle] : [] }}>
+    <SplitViewContext
+      value={{ isCompact, relocatedButtons: isSidebarHidden ? [...home, ...toggle] : [] }}
+    >
       <Host style={{ flex: 1 }} ignoreSafeArea="all">
         <NavigationSplitView
           columnVisibility={visibility}

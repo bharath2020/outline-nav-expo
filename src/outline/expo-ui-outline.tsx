@@ -11,6 +11,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import type { Item } from '@/data/items';
+import { useSplitView } from '@/split/split-view-context';
 
 import { keepRowVisible, rowSelection } from '../../modules/split-view-modifiers';
 
@@ -35,14 +36,16 @@ export function ExpoUIOutline({ items, state }: ExpoUIOutlineProps) {
 }
 
 function Branch({ item, state }: { item: Item; state: OutlineState }) {
+  const { isCompact } = useSplitView();
   const isSelected = state.selection === item.id;
+  const selection = rowSelection(isSelected, isCompact);
   const row = (
     <Button
       onPress={() => state.open(item.id)}
       modifiers={[
         buttonStyle('plain'),
         id(item.id),
-        rowSelection(isSelected),
+        selection,
         ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : []),
       ]}
     >
@@ -62,7 +65,7 @@ function Branch({ item, state }: { item: Item; state: OutlineState }) {
     <DisclosureGroup
       isExpanded={state.expanded.has(item.id)}
       onIsExpandedChange={(isExpanded) => state.setExpanded(item.id, isExpanded)}
-      modifiers={[rowSelection(isSelected)]}
+      modifiers={[selection]}
     >
       <DisclosureGroup.Label>{row}</DisclosureGroup.Label>
       {item.children.map((child) => (

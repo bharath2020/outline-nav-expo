@@ -25,13 +25,18 @@ export const onHorizontalSizeClassChange = (
 });
 
 /**
- * Scrolls a list to the row with this `id` modifier when the list appears and when the horizontal
- * size class changes, because a SwiftUI `List` goes back to its top then.
+ * Scrolls a list to the row with this `id` modifier when the id changes. It also does so when the
+ * list appears and when the horizontal size class changes, because a SwiftUI `List` goes back to
+ * its top then.
  */
 export const keepRowVisible = (id: string) => createModifier('keepRowVisible', { id });
 
 /**
  * Draws a list row as selected, for a `List` without a `selection`. Use it on every row, because a
  * `DisclosureGroup` passes its own on to the rows inside it.
+ *
+ * The highlight is a capsule. Set `fillsRow` while the split view is compact, because the list then
+ * joins its rows into a card. SwiftUI can't tell: its size class for a sidebar is compact in a wide window too.
  */
-export const rowSelection = (isSelected: boolean) => createModifier('rowSelection', { isSelected });
+export const rowSelection = (isSelected: boolean, fillsRow: boolean) =>
+  createModifier('rowSelection', { isSelected, fillsRow });

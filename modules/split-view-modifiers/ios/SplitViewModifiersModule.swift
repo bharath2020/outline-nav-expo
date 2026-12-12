@@ -22,7 +22,10 @@ public class SplitViewModifiersModule: Module {
         RowRevealer(id: params["id"] as? String)
       }
       ViewModifierRegistry.register("rowSelection") { params, _, _ in
-        RowSelection(isSelected: params["isSelected"] as? Bool ?? false)
+        RowSelection(
+          isSelected: params["isSelected"] as? Bool ?? false,
+          fillsRow: params["fillsRow"] as? Bool ?? false
+        )
       }
     }
 
@@ -87,21 +90,35 @@ private struct RowRevealer: ViewModifier {
   func body(content: Content) -> some View {
     ScrollViewReader { proxy in
       content
-        .onAppear { reveal(with: proxy) }
-        .onChange(of: sizeClass) { _ in reveal(with: proxy) }
+        .onAppear { center(with: proxy) }
+        .onChange(of: sizeClass) { _ in center(with: proxy) }
+        .onChange(of: id) { id in
+          // Without an anchor, a row that is in view stays put.
+          DispatchQueue.main.async { withAnimation { proxy.scrollTo(id) } }
+        }
     }
   }
 
-  private func reveal(with proxy: ScrollViewProxy) {
-    // Waits until the list has its rows. Without an anchor, a row that is in view stays put.
-    DispatchQueue.main.async { proxy.scrollTo(id) }
+  private func center(with proxy: ScrollViewProxy) {
+    // Waits until the list has its rows. Its height can still change after a fold, so the edge of
+    // the list would be too close.
+    DispatchQueue.main.async { proxy.scrollTo(id, anchor: .center) }
   }
 }
 
 private struct RowSelection: ViewModifier {
   let isSelected: Bool
+  let fillsRow: Bool
 
   func body(content: Content) -> some View {
-    content.listRowBackground(isSelected ? Capsule().fill(Color(.systemFill)) : nil)
+    content.listRowBackground(isSelected ? highlight : nil)
+  }
+
+  @ViewBuilder private var highlight: some View {
+    if fillsRow {
+      Color(.systemGray4)
+    } else {
+      Capsule().fill(Color(.systemFill))
+    }
   }
 }
