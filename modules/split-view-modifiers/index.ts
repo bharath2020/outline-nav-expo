@@ -11,7 +11,16 @@ export const removeSidebarToggle = () => createModifier('removeSidebarToggle');
 export const toolbarSpacer = (placement: 'topBarLeading' | 'topBarTrailing') =>
   createModifier('toolbarSpacer', { placement });
 
-/** SwiftUI's `navigationBarBackButtonHidden`. */
+/**
+ * An invisible item at the left end of the toolbar, for a place where a pushed screen has a button.
+ * Without it, that button grows out of the one next to it, which blurs and moves for a moment.
+ */
+export const emptyToolbarItem = () => createModifier('emptyToolbarItem');
+
+/**
+ * SwiftUI's `navigationBarBackButtonHidden`. Unlike that, it keeps the swipe back working. Put it
+ * on each screen of a stack, also with `false`, because the screens share the swipe.
+ */
 export const hideBackButton = (isHidden: boolean) => createModifier('hideBackButton', { isHidden });
 
 /**

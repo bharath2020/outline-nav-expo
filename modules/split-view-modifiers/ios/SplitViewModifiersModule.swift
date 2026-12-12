@@ -15,6 +15,9 @@ public class SplitViewModifiersModule: Module {
       ViewModifierRegistry.register("toolbarSpacer") { params, _, _ in
         FixedToolbarSpacer(isLeading: params["placement"] as? String == "topBarLeading")
       }
+      ViewModifierRegistry.register("emptyToolbarItem") { _, _, _ in
+        EmptyToolbarItem()
+      }
       ViewModifierRegistry.register("hideBackButton") { params, _, _ in
         HideBackButton(isHidden: params["isHidden"] as? Bool ?? true)
       }
@@ -35,6 +38,7 @@ public class SplitViewModifiersModule: Module {
     OnDestroy {
       ViewModifierRegistry.unregister("removeSidebarToggle")
       ViewModifierRegistry.unregister("toolbarSpacer")
+      ViewModifierRegistry.unregister("emptyToolbarItem")
       ViewModifierRegistry.unregister("hideBackButton")
       ViewModifierRegistry.unregister("onHorizontalSizeClassChange")
       ViewModifierRegistry.unregister("keepRowVisible")
@@ -61,6 +65,24 @@ private struct FixedToolbarSpacer: ViewModifier {
     if #available(iOS 26.0, *) {
       content.toolbar {
         ToolbarSpacer(.fixed, placement: isLeading ? .topBarLeading : .topBarTrailing)
+      }
+    } else {
+      content
+    }
+  }
+}
+
+private struct EmptyToolbarItem: ViewModifier {
+  func body(content: Content) -> some View {
+    // Only the glass of iOS 26 grows out of the item next to it.
+    if #available(iOS 26.0, *) {
+      content.toolbar {
+        ToolbarItem(placement: .topBarLeading) {
+          Color.clear
+            .frame(width: 44, height: 44)
+            .accessibilityHidden(true)
+        }
+        .sharedBackgroundVisibility(.hidden)
       }
     } else {
       content

@@ -6,7 +6,11 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { useEffect, type ReactElement, type ReactNode } from 'react';
 
-import { hideBackButton, toolbarSpacer } from '../../modules/split-view-modifiers';
+import {
+  emptyToolbarItem,
+  hideBackButton,
+  toolbarSpacer,
+} from '../../modules/split-view-modifiers';
 
 import { useStackedScreen } from './detail-stack-context';
 import { useSplitView } from './split-view-context';
@@ -34,14 +38,7 @@ export function DetailScreen({ title, children, leading = [], trailing = [] }: D
 
   useEffect(() => setTitle(title));
 
-  const groups = [
-    relocatedButtons.slice(0, 1),
-    relocatedButtons.slice(1),
-    hasOwnBackButton
-      ? [<BackButton key="back" earlierTitles={earlierTitles} onGoBackTo={goBackTo} />]
-      : [],
-    leading,
-  ];
+  const back = <BackButton key="back" earlierTitles={earlierTitles} onGoBackTo={goBackTo} />;
 
   return (
     // Without a title, a screen pushed while the window is compact has no toolbar, and so no Back
@@ -53,18 +50,20 @@ export function DetailScreen({ title, children, leading = [], trailing = [] }: D
         hideBackButton(hasOwnBackButton),
       ]}
     >
-      {/* The outer toolbar's buttons come first. */}
-      {groups.reduceRight<ReactNode>(
-        (content, group, index) => (
+      {/* The outer group comes first. */}
+      <LeadingGroup items={relocatedButtons.slice(0, 1)}>
+        <LeadingGroup items={relocatedButtons.slice(1)} isSeparate>
           <LeadingGroup
-            items={group}
-            isSeparate={groups.slice(0, index).some((earlier) => earlier.length > 0)}
+            items={hasOwnBackButton ? [back] : []}
+            isSeparate
+            keepsPlace={isSidebarHidden && leading.length === 0}
           >
-            {content}
+            <LeadingGroup items={leading} isSeparate={isSidebarHidden}>
+              {children}
+            </LeadingGroup>
           </LeadingGroup>
-        ),
-        children,
-      )}
+        </LeadingGroup>
+      </LeadingGroup>
       <Toolbar.Content>
         {/* Takes the title's place. */}
         <ToolbarItem placement="principal">
@@ -78,8 +77,10 @@ export function DetailScreen({ title, children, leading = [], trailing = [] }: D
 
 type LeadingGroupProps = {
   items: ReactElement[];
-  /** Whether a space goes between this group and the one before it. */
-  isSeparate: boolean;
+  /** Puts a space before the group. */
+  isSeparate?: boolean;
+  /** Leaves room for one button while there are no items. */
+  keepsPlace?: boolean;
   children: ReactNode;
 };
 
@@ -87,12 +88,18 @@ type LeadingGroupProps = {
  * Adds buttons to the left end of the toolbar. Each group has a toolbar of its own, because the
  * space between two groups is a modifier, so it can only go between toolbars.
  */
-function LeadingGroup({ items, isSeparate, children }: LeadingGroupProps) {
+function LeadingGroup({ items, isSeparate, keepsPlace, children }: LeadingGroupProps) {
+  const isEmpty = items.length === 0;
   return (
     // Also there without buttons, or `children` would start over when the buttons come and go.
-    <Toolbar modifiers={items.length > 0 && isSeparate ? [toolbarSpacer('topBarLeading')] : []}>
+    <Toolbar
+      modifiers={[
+        ...(isEmpty && keepsPlace ? [emptyToolbarItem()] : []),
+        ...(isSeparate && (!isEmpty || keepsPlace) ? [toolbarSpacer('topBarLeading')] : []),
+      ]}
+    >
       {children}
-      {items.length > 0 && (
+      {!isEmpty && (
         <Toolbar.Content>
           <ToolbarItems placement="topBarLeading" items={items} />
         </Toolbar.Content>
