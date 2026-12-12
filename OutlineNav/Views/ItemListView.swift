@@ -6,7 +6,7 @@ struct ItemListView: View {
 
     var body: some View {
         List {
-            Section(topic.title) {
+            Section("\(topic.title) (\(topic.key))") {
                 ForEach(topic.items) { item in
                     NavigationLink(value: OutlineRoute(topic: topic, itemID: item.id)) {
                         Label {

@@ -4,7 +4,7 @@ import SwiftUI
 /// the tab bar or sidebar too. The `TabView` stays alive below it, so Back
 /// returns to the same tab and list position.
 struct RootView: View {
-    @State private var selectedTopic = Topic.space
+    @State private var selectedTopic = Topic.engineering
     /// Read here because a screen covered by a push doesn't see window size changes.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 

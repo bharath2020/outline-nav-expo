@@ -1,14 +1,54 @@
 import Foundation
 
-/// A node in a topic's outline. Leaf items have `nil` children, so the outline
-/// shows a disclosure arrow only where there is something to expand.
+/// A node in a space's page tree: a page or a folder. Items without children
+/// have `nil` children, so the outline shows a disclosure arrow only where
+/// there is something to expand.
 struct Item: Identifiable {
-    let id: String
+    /// Titles are unique within a space, as they are in Confluence.
+    var id: String { title }
     let title: String
     let symbol: String
     let summary: String
     let facts: KeyValuePairs<String, String>
     var children: [Item]?
+}
+
+extension Item {
+    static func page(
+        _ title: String,
+        symbol: String = "doc.text",
+        excerpt: String,
+        author: String,
+        updated: String,
+        status: String = "Current",
+        labels: String,
+        children: [Item]? = nil
+    ) -> Item {
+        Item(
+            title: title,
+            symbol: symbol,
+            summary: excerpt,
+            facts: [
+                "Type": "Page",
+                "Author": author,
+                "Last updated": updated,
+                "Status": status,
+                "Labels": labels,
+            ],
+            children: children
+        )
+    }
+
+    static func folder(_ title: String, updated: String, children: [Item]) -> Item {
+        let count = children.count == 1 ? "1 item" : "\(children.count) items"
+        return Item(
+            title: title,
+            symbol: "folder",
+            summary: count,
+            facts: ["Type": "Folder", "Contents": count, "Last updated": updated],
+            children: children
+        )
+    }
 }
 
 extension [Item] {

@@ -118,6 +118,6 @@ private struct SelectedItemView: View {
 
 #Preview {
     NavigationStack {
-        OutlineScreen(route: OutlineRoute(topic: .space, itemID: "inner"), isRegular: true)
+        OutlineScreen(route: OutlineRoute(topic: .engineering, itemID: "Architecture"), isRegular: true)
     }
 }

@@ -1,35 +1,45 @@
 import Foundation
 
-/// The four tabs. Each one owns a separate set of items (see `MockData.swift`).
+/// The four tabs. Each one is a Confluence space with its own page tree (see `MockData.swift`).
 enum Topic: String, CaseIterable, Identifiable {
-    case space, recipes, travel, music
+    case engineering, product, design, handbook
 
     var id: Self { self }
 
     var title: String {
         switch self {
-        case .space: "Space"
-        case .recipes: "Recipes"
-        case .travel: "Travel"
-        case .music: "Music"
+        case .engineering: "Engineering"
+        case .product: "Product"
+        case .design: "Design"
+        case .handbook: "Team Handbook"
+        }
+    }
+
+    /// The short Confluence space key.
+    var key: String {
+        switch self {
+        case .engineering: "ENG"
+        case .product: "PROD"
+        case .design: "DES"
+        case .handbook: "TEAM"
         }
     }
 
     var symbol: String {
         switch self {
-        case .space: "moon.stars"
-        case .recipes: "fork.knife"
-        case .travel: "airplane"
-        case .music: "music.note"
+        case .engineering: "hammer"
+        case .product: "shippingbox"
+        case .design: "paintpalette"
+        case .handbook: "book"
         }
     }
 
     var items: [Item] {
         switch self {
-        case .space: MockData.space
-        case .recipes: MockData.recipes
-        case .travel: MockData.travel
-        case .music: MockData.music
+        case .engineering: MockData.engineering
+        case .product: MockData.product
+        case .design: MockData.design
+        case .handbook: MockData.handbook
         }
     }
 }

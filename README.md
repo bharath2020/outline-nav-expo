@@ -2,7 +2,8 @@
 
 A small native SwiftUI app for iPad. It uses mock data only.
 
-- Four tabs (Space, Recipes, Travel, Music) in a `TabView` with the
+- Four tabs, each a Confluence-style space of pages and folders (Engineering,
+  Product, Design, Team Handbook), in a `TabView` with the
   `.sidebarAdaptable` style. The button at the edge of the tab bar changes it to
   a sidebar and back.
 - Each tab shows a list of items. Tap an item to push a screen that covers the
