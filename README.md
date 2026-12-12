@@ -1,6 +1,6 @@
 # Outline Nav
 
-A small native SwiftUI app for iPad. It uses mock data only.
+A small native SwiftUI app for iPad and iPhone. It uses mock data only.
 
 - Four tabs, each a Confluence-style space of pages and folders (Engineering,
   Product, Design, Team Handbook), in a `TabView` with the
@@ -14,17 +14,21 @@ A small native SwiftUI app for iPad. It uses mock data only.
   returns to the same tab.
 - The menu next to the sidebar button has two choices, which the app remembers.
   **Outline** selects a list that scrolls sideways, or a list in a column that you
-  can drag wider than half the window. **Sidebar** selects how the outline shares
-  the window with the detail: automatic, side by side, or over the detail.
-- In a narrow window, the outline and the detail are separate screens, each with
-  a Back button.
+  can drag wider than half the window. A small grip marks the edge to drag.
+  **Sidebar** selects how the outline shares the window with the detail:
+  automatic, side by side, or over the detail.
+- In a narrow window or on an iPhone, the outline and the detail are separate
+  screens, each with a Back button. An unfolded iPhone Duo shows them side by side.
+- The outline keeps its open items, selection, and scroll position when you change
+  its style, resize the window, or fold the iPhone Duo.
 
 ## Open and run
 
-You need Xcode 27 or later and an iPad simulator or device with iOS 27.0 or later.
+You need Xcode 27 or later and an iPad or iPhone simulator or device with
+iOS 27.0 or later.
 
 1. Open `OutlineNav.xcodeproj`.
-2. Select the **OutlineNav** scheme and an iPad simulator.
+2. Select the **OutlineNav** scheme and a simulator.
 3. Press **Run** (⌘R).
 
 To run on a real iPad, first select your team in the target's
@@ -44,6 +48,8 @@ xcodebuild -project OutlineNav.xcodeproj -scheme OutlineNav \
 | `Views/RootView.swift` | `NavigationStack` around the `TabView`, which is what lets a push cover the tabs |
 | `Views/ItemListView.swift` | The list in each tab |
 | `Views/OutlineScreen.swift` | The pushed screen: a `NavigationSplitView`, or outline then detail in a narrow window |
-| `Views/OutlineTree.swift` | The outline that scrolls sideways, custom because `List` cannot |
+| `Views/OutlineTree.swift` | The scrolling style's outline, custom because `List` cannot |
+| `Views/OutlineList.swift` | The stock outline, for the resizable style and narrow windows |
+| `Views/OutlineState.swift` | The open items, selection, and scroll position that the outlines share |
 | `Views/ItemDetailView.swift` | Detail for the selected item |
 | `Models/` | `Item`, `Topic` (the tabs), and the mock data |

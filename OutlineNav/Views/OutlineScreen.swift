@@ -115,6 +115,12 @@ private struct OutlineSplitView: View {
                 case .resizable: OutlineList(items: topic.items, state: $outline)
                 }
             }
+            .overlay(alignment: .trailing) {
+                // Over the detail, the column has a fixed width.
+                if style == .resizable, layout != .overDetail {
+                    ColumnGrip()
+                }
+            }
             .navigationTitle(topic.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .sidebarToggle)
@@ -151,6 +157,19 @@ private struct OutlineSplitView: View {
         .sidebarLayout(layout)
         // The stack's own bar would add a second row above the column bars.
         .toolbarVisibility(.hidden, for: .navigationBar)
+    }
+}
+
+/// Shows that the column's edge can be dragged, because the system shows nothing there.
+/// It is only a picture: the split view handles the drag.
+private struct ColumnGrip: View {
+    var body: some View {
+        Capsule()
+            .fill(.secondary)
+            .frame(width: 5, height: 36)
+            .padding(.trailing, 4)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
