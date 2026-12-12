@@ -8,30 +8,33 @@ import SwiftUI
 struct OutlineScreen: View {
     let topic: Topic
     let isRegular: Bool
-    @State private var selection: Item.ID?
+    /// Kept here because a change of width replaces the views that show the outline.
+    @State private var outline: OutlineState
 
     init(route: OutlineRoute, isRegular: Bool) {
         topic = route.topic
         self.isRegular = isRegular
-        _selection = State(initialValue: route.itemID)
+        _outline = State(initialValue: OutlineState(items: route.topic.items, selection: route.itemID))
     }
 
     /// The detail to push in compact width. It is `nil` in regular width, so
     /// widening the window pops the detail and keeps the selection.
     private var pushedItemID: Binding<Item.ID?> {
         Binding {
-            isRegular ? nil : selection
+            isRegular ? nil : outline.selection
         } set: { itemID in
-            if !isRegular { selection = itemID }
+            if !isRegular { outline.selection = itemID }
         }
     }
 
     var body: some View {
         Group {
             if isRegular {
-                OutlineSplitView(topic: topic, selection: $selection)
+                OutlineSplitView(topic: topic, outline: $outline)
             } else {
-                OutlineList(topic: topic, selection: $selection)
+                OutlineList(items: topic.items, state: $outline)
+                    .navigationTitle(topic.title)
+                    .navigationBarTitleDisplayMode(.inline)
             }
         }
         .navigationDestination(item: pushedItemID) { itemID in
@@ -98,7 +101,7 @@ private extension View {
 
 private struct OutlineSplitView: View {
     let topic: Topic
-    @Binding var selection: Item.ID?
+    @Binding var outline: OutlineState
     @AppStorage("outlineStyle") private var style = OutlineStyle.scrolling
     @AppStorage("sidebarLayout") private var layout = SidebarLayout.automatic
     @State private var columnVisibility = NavigationSplitViewVisibility.all
@@ -108,8 +111,8 @@ private struct OutlineSplitView: View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             Group {
                 switch style {
-                case .scrolling: OutlineTree(items: topic.items, selection: $selection)
-                case .resizable: OutlineList(topic: topic, selection: $selection)
+                case .scrolling: OutlineTree(items: topic.items, state: $outline)
+                case .resizable: OutlineList(items: topic.items, state: $outline)
                 }
             }
             .navigationTitle(topic.title)
@@ -127,9 +130,9 @@ private struct OutlineSplitView: View {
                 }
             }
             // Must come last: the other modifiers hide it from the split view.
-            .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: style.maxColumnWidth)
+            .navigationSplitViewColumnWidth(min: 280, ideal: 380, max: style.maxColumnWidth)
         } detail: {
-            SelectedItemView(topic: topic, itemID: selection)
+            SelectedItemView(topic: topic, itemID: outline.selection)
                 .toolbar {
                     // Takes over from the outline's toolbar while the outline is hidden.
                     if columnVisibility == .detailOnly {
@@ -195,22 +198,6 @@ private struct SidebarToggle: View {
                 columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly
             }
         }
-    }
-}
-
-/// The stock outline, for the narrow layout and the resizable style.
-private struct OutlineList: View {
-    let topic: Topic
-    @Binding var selection: Item.ID?
-
-    var body: some View {
-        List(topic.items, children: \.children, selection: $selection) { item in
-            Label(item.title, systemImage: item.symbol)
-                .lineLimit(1)
-        }
-        .listStyle(.sidebar)
-        .navigationTitle(topic.title)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

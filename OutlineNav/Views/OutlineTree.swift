@@ -4,16 +4,9 @@ import SwiftUI
 /// scroll sideways, which deep levels need to show their full titles.
 struct OutlineTree: View {
     let items: [Item]
-    @Binding var selection: Item.ID?
-    @State private var expanded: Set<Item.ID>
+    @Binding var state: OutlineState
     @State private var width: CGFloat = 0
-
-    init(items: [Item], selection: Binding<Item.ID?>) {
-        self.items = items
-        _selection = selection
-        let ancestors = selection.wrappedValue.flatMap(items.ancestorIDs(ofID:)) ?? []
-        _expanded = State(initialValue: Set(ancestors))
-    }
+    @State private var scrollPosition = ScrollPosition()
 
     var body: some View {
         ScrollView([.horizontal, .vertical]) {
@@ -25,8 +18,7 @@ struct OutlineTree: View {
                         item: item,
                         depth: 0,
                         minWidth: max(0, width - 2 * OutlineMetrics.margin),
-                        selection: $selection,
-                        expanded: $expanded
+                        state: $state
                     )
                 }
             }
@@ -35,13 +27,16 @@ struct OutlineTree: View {
         }
         .contentMargins(.horizontal, OutlineMetrics.margin, for: .scrollContent)
         .defaultScrollAnchor(.topLeading)
+        .scrollPosition($scrollPosition)
+        .onAppear { scrollPosition.scrollTo(point: state.scrollOffset) }
+        .onScrollEnd { state.scrollOffset = $0 }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     }
 }
 
 /// Sizes that match the stock sidebar list.
-private enum OutlineMetrics {
+enum OutlineMetrics {
     static let margin: CGFloat = 16
     static let rowHeight: CGFloat = 52
     static let indentation: CGFloat = 20
@@ -54,35 +49,25 @@ private struct OutlineBranch: View {
     let item: Item
     let depth: Int
     let minWidth: CGFloat
-    @Binding var selection: Item.ID?
-    @Binding var expanded: Set<Item.ID>
-
-    private var isExpanded: Binding<Bool> {
-        Binding {
-            expanded.contains(item.id)
-        } set: { isExpanded in
-            if isExpanded { expanded.insert(item.id) } else { expanded.remove(item.id) }
-        }
-    }
+    @Binding var state: OutlineState
 
     var body: some View {
         OutlineRow(
             item: item,
             depth: depth,
             minWidth: minWidth,
-            isSelected: selection == item.id,
-            isExpanded: isExpanded
+            isSelected: state.selection == item.id,
+            isExpanded: $state[isExpanded: item.id]
         ) {
-            selection = item.id
+            state.selection = item.id
         }
-        if let children = item.children, isExpanded.wrappedValue {
+        if let children = item.children, state[isExpanded: item.id] {
             ForEach(children) { child in
                 OutlineBranch(
                     item: child,
                     depth: depth + 1,
                     minWidth: minWidth,
-                    selection: $selection,
-                    expanded: $expanded
+                    state: $state
                 )
             }
         }
@@ -149,7 +134,10 @@ private struct OutlineRow: View {
 }
 
 #Preview {
-    @Previewable @State var selection: Item.ID? = "Shared access groups"
-    OutlineTree(items: Topic.engineering.items, selection: $selection)
+    @Previewable @State var state = OutlineState(
+        items: Topic.engineering.items,
+        selection: "Shared access groups"
+    )
+    OutlineTree(items: Topic.engineering.items, state: $state)
         .frame(width: 320)
 }
