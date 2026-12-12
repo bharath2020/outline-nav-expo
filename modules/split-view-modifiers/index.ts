@@ -15,6 +15,7 @@ export const toolbarSpacer = (placement: 'topBarLeading' | 'topBarTrailing') =>
  * Reports SwiftUI's `horizontalSizeClass`, when the view appears and on each change. While it is
  * compact, a split view shows one column at a time. The window's width can't tell: an iPhone Duo is
  * compact at 678 points (folded, landscape) and regular at 669 points (unfolded, portrait).
+ * A split view's own events for the same change always arrive first.
  */
 export const onHorizontalSizeClassChange = (
   listener: (isCompact: boolean) => void,

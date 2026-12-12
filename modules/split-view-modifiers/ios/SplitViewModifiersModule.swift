@@ -64,7 +64,10 @@ private struct HorizontalSizeClassObserver: ViewModifier {
   }
 
   private func send(_ sizeClass: UserInterfaceSizeClass?) {
-    // @expo/ui routes the event to the listener of the modifier with this name.
-    sendEvent(["onHorizontalSizeClassChange": ["isCompact": sizeClass == .compact]])
+    // Sent after the current update, so that it follows the events the split view sends in it.
+    DispatchQueue.main.async {
+      // @expo/ui routes the event to the listener of the modifier with this name.
+      sendEvent(["onHorizontalSizeClassChange": ["isCompact": sizeClass == .compact]])
+    }
   }
 }

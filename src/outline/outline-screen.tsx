@@ -19,7 +19,7 @@ import {
   navigationTitle,
 } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlatformColor } from 'react-native';
 
 import { ItemDetail } from '@/components/item-detail';
@@ -47,8 +47,8 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
   const space = spaces[spaceId];
   const outline = useOutlineState(space.items, initialItemId);
   const [options, changeOptions] = useOutlineOptions();
-  const [isCompact, setIsCompact] = useState(false);
-  const [visibility, setVisibility] = useState<NavigationSplitViewVisibility>('all');
+  const { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility } =
+    useColumnVisibility();
   const [compactColumn, setCompactColumn] = useState<NavigationSplitViewColumn>('detail');
 
   const selectedItem = pathTo(outline.selection, space.items)?.at(-1);
@@ -75,14 +75,12 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
     <Host style={{ flex: 1 }} ignoreSafeArea="all">
       <NavigationSplitView
         columnVisibility={visibility}
-        // As it collapses to one column, the split view reports that the outline is hidden. Without
-        // this check, the outline would stay hidden when the window is wide again.
-        onColumnVisibilityChange={(value) => !isCompact && setVisibility(value)}
+        onColumnVisibilityChange={requestVisibility}
         preferredCompactColumn={compactColumn}
         onPreferredCompactColumnChange={setCompactColumn}
         modifiers={[
           navigationSplitViewStyle(options.layout),
-          onHorizontalSizeClassChange(setIsCompact),
+          onHorizontalSizeClassChange(changeSizeClass),
         ]}
       >
         <NavigationSplitView.Sidebar>
@@ -154,6 +152,35 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
       </NavigationSplitView>
     </Host>
   );
+}
+
+/**
+ * Whether the split view shows its outline, which folding the window must not change.
+ *
+ * As the window folds or unfolds, SwiftUI hides the outline and shows it again. @expo/ui compares
+ * each of these changes with a prop that JavaScript has not updated yet, so only the first arrives
+ * and the outline would stay hidden. The size class event always follows it, so a requested change
+ * waits a moment and is dropped when the size class changes.
+ */
+function useColumnVisibility() {
+  const [isCompact, setIsCompact] = useState(false);
+  const [visibility, setVisibility] = useState<NavigationSplitViewVisibility>('all');
+  const [requested, requestVisibility] = useState<NavigationSplitViewVisibility>();
+
+  useEffect(() => {
+    if (!requested) return;
+    const timer = setTimeout(() => {
+      setVisibility(requested);
+      requestVisibility(undefined);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [requested]);
+
+  const changeSizeClass = (value: boolean) => {
+    requestVisibility(undefined);
+    setIsCompact(value);
+  };
+  return { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility };
 }
 
 type IconButtonProps = {
