@@ -40,26 +40,94 @@ struct OutlineScreen: View {
     }
 }
 
+/// How the wide layout's outline makes room for deep titles.
+private enum OutlineStyle: String, CaseIterable, Identifiable {
+    /// The outline scrolls sideways.
+    case scrolling
+    /// The outline's column can be dragged wider than half the window.
+    case resizable
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .scrolling: "Scrolling"
+        case .resizable: "Resizable"
+        }
+    }
+
+    /// 400 points is also the system's default limit.
+    var maxColumnWidth: CGFloat {
+        switch self {
+        case .scrolling: 400
+        case .resizable: 900
+        }
+    }
+}
+
+/// How the outline's column shares the window with the detail.
+private enum SidebarLayout: String, CaseIterable, Identifiable {
+    case automatic
+    /// The detail shrinks to make room for the outline.
+    case sideBySide
+    /// The outline covers part of a full-width detail.
+    case overDetail
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .automatic: "Automatic"
+        case .sideBySide: "Side by Side"
+        case .overDetail: "Over Detail"
+        }
+    }
+}
+
+private extension View {
+    /// Each style is a different type, so a change rebuilds the split view.
+    @ViewBuilder
+    func sidebarLayout(_ layout: SidebarLayout) -> some View {
+        switch layout {
+        case .automatic: navigationSplitViewStyle(.automatic)
+        case .sideBySide: navigationSplitViewStyle(.balanced)
+        case .overDetail: navigationSplitViewStyle(.prominentDetail)
+        }
+    }
+}
+
 private struct OutlineSplitView: View {
     let topic: Topic
     @Binding var selection: Item.ID?
+    @AppStorage("outlineStyle") private var style = OutlineStyle.scrolling
+    @AppStorage("sidebarLayout") private var layout = SidebarLayout.automatic
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            OutlineTree(items: topic.items, selection: $selection)
-                .navigationTitle(topic.title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar(removing: .sidebarToggle)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        HomeButton(dismiss: dismiss)
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        SidebarToggle(columnVisibility: $columnVisibility)
-                    }
+            Group {
+                switch style {
+                case .scrolling: OutlineTree(items: topic.items, selection: $selection)
+                case .resizable: OutlineList(topic: topic, selection: $selection)
                 }
+            }
+            .navigationTitle(topic.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(removing: .sidebarToggle)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HomeButton(dismiss: dismiss)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    OutlineMenu(style: $style, layout: $layout)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    SidebarToggle(columnVisibility: $columnVisibility)
+                }
+            }
+            // Must come last: the other modifiers hide it from the split view.
+            .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: style.maxColumnWidth)
         } detail: {
             SelectedItemView(topic: topic, itemID: selection)
                 .toolbar {
@@ -74,7 +142,10 @@ private struct OutlineSplitView: View {
                         }
                     }
                 }
+                // Without a small minimum, the outline can't pass half of a portrait window.
+                .navigationSplitViewColumnWidth(min: 320, ideal: 600)
         }
+        .sidebarLayout(layout)
         // The stack's own bar would add a second row above the column bars.
         .toolbarVisibility(.hidden, for: .navigationBar)
     }
@@ -91,6 +162,29 @@ private struct HomeButton: View {
     }
 }
 
+private struct OutlineMenu: View {
+    @Binding var style: OutlineStyle
+    @Binding var layout: SidebarLayout
+
+    var body: some View {
+        Menu("Outline Options", systemImage: "list.bullet.indent") {
+            Picker("Outline", selection: $style) {
+                ForEach(OutlineStyle.allCases) { style in
+                    Text(style.title)
+                }
+            }
+            .labelsVisibility(.visible)
+            Picker("Sidebar", selection: $layout) {
+                ForEach(SidebarLayout.allCases) { layout in
+                    Text(layout.title)
+                }
+            }
+            .labelsVisibility(.visible)
+        }
+        .pickerStyle(.inline)
+    }
+}
+
 /// Replaces the system's toggle, which always comes first when the outline is hidden.
 private struct SidebarToggle: View {
     @Binding var columnVisibility: NavigationSplitViewVisibility
@@ -104,7 +198,7 @@ private struct SidebarToggle: View {
     }
 }
 
-/// The narrow layout's outline.
+/// The stock outline, for the narrow layout and the resizable style.
 private struct OutlineList: View {
     let topic: Topic
     @Binding var selection: Item.ID?
