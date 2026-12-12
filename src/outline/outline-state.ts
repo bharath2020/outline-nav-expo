@@ -18,11 +18,16 @@ export function useOutlineState(items: Item[], initialPage: string) {
   );
   const selection = stack[stack.length - 1];
 
-  /** Pushes a page, unless it is already on top, and opens the folders above it in the outline. */
+  /** Changes the stack, and opens the folders above its top page in the outline. */
+  function changeStack(newStack: string[]) {
+    setStack(newStack);
+    const top = newStack[newStack.length - 1];
+    setExpandedIds((current) => new Set([...current, ...ancestorsOf(top, items)]));
+  }
+
+  /** Pushes a page, unless it is already on top. */
   function open(id: string) {
-    if (id === selection) return;
-    setStack([...stack, id]);
-    setExpandedIds(new Set([...expanded, ...ancestorsOf(id, items)]));
+    if (id !== selection) changeStack([...stack, id]);
   }
 
   function setExpanded(id: string, isExpanded: boolean) {
@@ -34,7 +39,7 @@ export function useOutlineState(items: Item[], initialPage: string) {
     });
   }
 
-  return { selection, expanded, open, setExpanded, stack, setStack };
+  return { selection, expanded, open, setExpanded, stack, changeStack };
 }
 
 function ancestorsOf(id: string, items: Item[]) {

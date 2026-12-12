@@ -21,7 +21,7 @@ type OutlineScreenProps = { spaceId: SpaceId; initialItemId: string };
 /** The pushed, full-window screen: a space's outline, and a stack of the pages opened from it. */
 export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
   const { items, title } = spaces[spaceId];
-  const { stack, setStack, ...outline } = useOutlineState(items, initialItemId);
+  const { stack, changeStack, ...outline } = useOutlineState(items, initialItemId);
   const [options, changeOptions] = useOutlineOptions();
   const [compactColumn, setCompactColumn] = useState<CompactColumn>('detail');
 
@@ -50,11 +50,11 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
       detail={
         <DetailStack
           stack={stack}
-          onStackChange={setStack}
+          onStackChange={changeStack}
           renderScreen={(id) => {
             const item = pathTo(id, items)?.at(-1);
             return (
-              <DetailScreen>
+              <DetailScreen title={item?.title ?? ''}>
                 <ReactNativeColumn color={PlatformColor('systemGroupedBackground')}>
                   <>{item && <ItemDetail item={item} onOpen={state.open} />}</>
                 </ReactNativeColumn>
