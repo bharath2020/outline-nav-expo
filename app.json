@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Outline Nav Expo",
+    "slug": "outline-nav-expo",
+    "version": "1.0.0",
+    "orientation": "default",
+    "scheme": "outlinenavexpo",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.outlinenavexpo"
+    },
+    "plugins": ["expo-router", "expo-splash-screen"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

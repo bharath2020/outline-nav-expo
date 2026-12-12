@@ -1,0 +1,157 @@
+import {
+  Button,
+  Group,
+  Host,
+  NavigationSplitView,
+  RNHostView,
+  Toolbar,
+  ToolbarItem,
+  type NavigationSplitViewColumn,
+  type NavigationSplitViewVisibility,
+} from '@expo/ui/swift-ui';
+import {
+  ignoreSafeArea,
+  labelStyle,
+  navigationBarTitleDisplayMode,
+  navigationSplitViewColumnWidth,
+  navigationSplitViewStyle,
+  navigationTitle,
+} from '@expo/ui/swift-ui/modifiers';
+import { router } from 'expo-router';
+import { useState } from 'react';
+
+import { ItemDetail } from '@/components/item-detail';
+import { pathTo } from '@/data/items';
+import { spaces, type SpaceId } from '@/data/spaces';
+import { removeSidebarToggle, toolbarSpacer } from '../../modules/outline-toolbar';
+
+import { ExpoUIOutline } from './expo-ui-outline';
+import { OutlineMenu } from './outline-menu';
+import { useOutlineOptions } from './outline-options';
+import { useOutlineState } from './outline-state';
+import { ReactNativeOutline } from './react-native-outline';
+
+type OutlineScreenProps = { spaceId: SpaceId; initialItemId: string };
+
+/**
+ * The pushed, full-window screen: a space's outline and the selected item's detail, in the columns
+ * of a SwiftUI `NavigationSplitView`. In a narrow window the split view shows one column at a time.
+ */
+export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
+  const space = spaces[spaceId];
+  const outline = useOutlineState(space.items, initialItemId);
+  const [options, changeOptions] = useOutlineOptions();
+  const [visibility, setVisibility] = useState<NavigationSplitViewVisibility>('all');
+  const [compactColumn, setCompactColumn] = useState<NavigationSplitViewColumn>('detail');
+
+  const selectedItem = pathTo(outline.selection, space.items)?.at(-1);
+  const isOutlineHidden = visibility === 'detailOnly';
+  const scrollsSideways = options.engine === 'react-native' && options.style === 'scrolling';
+
+  const homeButton = <IconButton label="Home" icon="house" onPress={() => router.back()} />;
+  const sidebarToggle = (
+    <IconButton
+      label="Toggle Sidebar"
+      icon="sidebar.leading"
+      onPress={() => setVisibility(isOutlineHidden ? 'all' : 'detailOnly')}
+    />
+  );
+  const state = {
+    ...outline,
+    select: (id: string) => {
+      outline.select(id);
+      setCompactColumn('detail');
+    },
+  };
+
+  return (
+    <Host style={{ flex: 1 }} ignoreSafeArea="all">
+      <NavigationSplitView
+        columnVisibility={visibility}
+        onColumnVisibilityChange={setVisibility}
+        preferredCompactColumn={compactColumn}
+        onPreferredCompactColumnChange={setCompactColumn}
+        modifiers={[navigationSplitViewStyle(options.layout)]}
+      >
+        <NavigationSplitView.Sidebar>
+          <Toolbar
+            modifiers={[
+              navigationTitle(space.title),
+              navigationBarTitleDisplayMode('inline'),
+              removeSidebarToggle(),
+              // 400 points is also the system's default limit.
+              navigationSplitViewColumnWidth({
+                min: 280,
+                ideal: 380,
+                max: scrollsSideways ? 400 : 900,
+              }),
+            ]}
+          >
+            {options.engine === 'expo-ui' ? (
+              <ExpoUIOutline items={space.items} state={state} />
+            ) : (
+              <Group modifiers={[ignoreSafeArea({ edges: 'vertical' })]}>
+                <RNHostView>
+                  <ReactNativeOutline
+                    items={space.items}
+                    state={state}
+                    scrollsSideways={scrollsSideways}
+                  />
+                </RNHostView>
+              </Group>
+            )}
+            <Toolbar.Content>
+              <ToolbarItem placement="topBarLeading">{homeButton}</ToolbarItem>
+              {/* `Toolbar` adds each item before the previous one, so the last one comes first. */}
+              <ToolbarItem placement="topBarTrailing">{sidebarToggle}</ToolbarItem>
+              <ToolbarItem placement="topBarTrailing">
+                <OutlineMenu options={options} onChange={changeOptions} />
+              </ToolbarItem>
+            </Toolbar.Content>
+          </Toolbar>
+        </NavigationSplitView.Sidebar>
+        <NavigationSplitView.Detail>
+          {/* Home and the sidebar toggle move here while the outline is hidden. Two toolbars, because
+              the spacer that separates the buttons is a modifier, so it can only go between them. */}
+          <Toolbar modifiers={[navigationSplitViewColumnWidth({ min: 320, ideal: 600 })]}>
+            <Toolbar modifiers={isOutlineHidden ? [toolbarSpacer('topBarLeading')] : []}>
+              <Group modifiers={[ignoreSafeArea({ edges: 'vertical' })]}>
+                <RNHostView>
+                  <>{selectedItem && <ItemDetail item={selectedItem} />}</>
+                </RNHostView>
+              </Group>
+              {isOutlineHidden && (
+                <Toolbar.Content>
+                  <ToolbarItem placement="topBarLeading">{sidebarToggle}</ToolbarItem>
+                </Toolbar.Content>
+              )}
+            </Toolbar>
+            {isOutlineHidden && (
+              <Toolbar.Content>
+                <ToolbarItem placement="topBarLeading">{homeButton}</ToolbarItem>
+              </Toolbar.Content>
+            )}
+          </Toolbar>
+        </NavigationSplitView.Detail>
+      </NavigationSplitView>
+    </Host>
+  );
+}
+
+type IconButtonProps = {
+  label: string;
+  icon: 'house' | 'sidebar.leading';
+  onPress: () => void;
+};
+
+/** A toolbar button whose label is for VoiceOver only. */
+function IconButton({ label, icon, onPress }: IconButtonProps) {
+  return (
+    <Button
+      label={label}
+      systemImage={icon}
+      onPress={onPress}
+      modifiers={[labelStyle('iconOnly')]}
+    />
+  );
+}

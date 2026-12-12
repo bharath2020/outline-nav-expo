@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+expo-env.d.ts
+*.tsbuildinfo
+npm-debug.*
+.DS_Store
+
+# generated native folder
+/ios
