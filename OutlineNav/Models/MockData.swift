@@ -2,85 +2,193 @@ import Foundation
 
 enum MockData {
     static let space = [
-        Item(id: "sun", title: "Sun", symbol: "sun.max", summary: "The star at the center of the solar system. It holds more than 99% of the system's mass."),
-        Item(id: "inner", title: "Inner Planets", symbol: "globe.americas", summary: "Four small, rocky planets that orbit closest to the Sun.", children: [
-            Item(id: "mercury", title: "Mercury", symbol: "circle.fill", summary: "The smallest planet. One year lasts 88 Earth days."),
-            Item(id: "venus", title: "Venus", symbol: "cloud.fill", summary: "The hottest planet, under a thick carbon dioxide atmosphere."),
-            Item(id: "earth", title: "Earth", symbol: "globe.europe.africa", summary: "The only place known to support life.", children: [
-                Item(id: "moon", title: "Moon", symbol: "moon", summary: "Earth's only natural satellite. The same side always faces us."),
+        Item(id: "sun", title: "Sun", symbol: "sun.max",
+             summary: "The star at the center of the solar system. It holds more than 99% of the system's mass.",
+             facts: ["Type": "Yellow dwarf star", "Diameter": "1.39 million km", "Surface": "5,500 °C"]),
+        Item(id: "inner", title: "Inner Planets", symbol: "globe.americas",
+             summary: "Four small, rocky planets that orbit closest to the Sun.",
+             facts: ["Planets": "4", "Type": "Rocky", "Largest": "Earth"], children: [
+            Item(id: "mercury", title: "Mercury", symbol: "circle.fill",
+                 summary: "The smallest planet. One year lasts 88 Earth days.",
+                 facts: ["Diameter": "4,879 km", "Year": "88 days", "Moons": "0"]),
+            Item(id: "venus", title: "Venus", symbol: "cloud.fill",
+                 summary: "The hottest planet, under a thick carbon dioxide atmosphere.",
+                 facts: ["Diameter": "12,104 km", "Year": "225 days", "Moons": "0"]),
+            Item(id: "earth", title: "Earth", symbol: "globe.europe.africa",
+                 summary: "The only place known to support life.",
+                 facts: ["Diameter": "12,742 km", "Year": "365 days", "Moons": "1"], children: [
+                Item(id: "moon", title: "Moon", symbol: "moon",
+                     summary: "Earth's only natural satellite. The same side always faces us.",
+                     facts: ["Orbits": "Earth", "Diameter": "3,474 km", "Orbit": "27 days"]),
             ]),
-            Item(id: "mars", title: "Mars", symbol: "mountain.2", summary: "The red planet, home of the tallest volcano in the solar system.", children: [
-                Item(id: "phobos", title: "Phobos", symbol: "moon", summary: "The larger moon of Mars. It orbits three times each Martian day."),
-                Item(id: "deimos", title: "Deimos", symbol: "moon", summary: "The smaller, more distant moon of Mars."),
+            Item(id: "mars", title: "Mars", symbol: "mountain.2",
+                 summary: "The red planet, home of the tallest volcano in the solar system.",
+                 facts: ["Diameter": "6,779 km", "Year": "687 days", "Moons": "2"], children: [
+                Item(id: "phobos", title: "Phobos", symbol: "moon",
+                     summary: "The larger moon of Mars. It orbits three times each Martian day.",
+                     facts: ["Orbits": "Mars", "Diameter": "22 km", "Orbit": "7.7 hours"]),
+                Item(id: "deimos", title: "Deimos", symbol: "moon",
+                     summary: "The smaller, more distant moon of Mars.",
+                     facts: ["Orbits": "Mars", "Diameter": "12 km", "Orbit": "30 hours"]),
             ]),
         ]),
-        Item(id: "outer", title: "Outer Planets", symbol: "circle.hexagongrid", summary: "Four giant planets beyond the asteroid belt.", children: [
-            Item(id: "jupiter", title: "Jupiter", symbol: "hurricane", summary: "The largest planet. Its Great Red Spot is a storm wider than Earth.", children: [
-                Item(id: "europa", title: "Europa", symbol: "snowflake", summary: "An icy moon that probably hides a salt-water ocean."),
-                Item(id: "ganymede", title: "Ganymede", symbol: "moon", summary: "The largest moon in the solar system."),
+        Item(id: "outer", title: "Outer Planets", symbol: "circle.hexagongrid",
+             summary: "Four giant planets beyond the asteroid belt.",
+             facts: ["Planets": "4", "Type": "Gas and ice giants", "Largest": "Jupiter"], children: [
+            Item(id: "jupiter", title: "Jupiter", symbol: "hurricane",
+                 summary: "The largest planet. Its Great Red Spot is a storm wider than Earth.",
+                 facts: ["Diameter": "139,820 km", "Year": "12 Earth years", "Type": "Gas giant"], children: [
+                Item(id: "europa", title: "Europa", symbol: "snowflake",
+                     summary: "An icy moon that probably hides a salt-water ocean.",
+                     facts: ["Orbits": "Jupiter", "Diameter": "3,122 km", "Orbit": "3.5 days"]),
+                Item(id: "ganymede", title: "Ganymede", symbol: "moon",
+                     summary: "The largest moon in the solar system.",
+                     facts: ["Orbits": "Jupiter", "Diameter": "5,268 km", "Orbit": "7.2 days"]),
             ]),
-            Item(id: "saturn", title: "Saturn", symbol: "circle.dashed", summary: "Known for bright rings made mostly of water ice."),
-            Item(id: "uranus", title: "Uranus", symbol: "wind", summary: "An ice giant that rotates on its side."),
-            Item(id: "neptune", title: "Neptune", symbol: "drop", summary: "The most distant planet, with the fastest winds."),
+            Item(id: "saturn", title: "Saturn", symbol: "circle.dashed",
+                 summary: "Known for bright rings made mostly of water ice.",
+                 facts: ["Diameter": "116,460 km", "Year": "29 Earth years", "Type": "Gas giant"]),
+            Item(id: "uranus", title: "Uranus", symbol: "wind",
+                 summary: "An ice giant that rotates on its side.",
+                 facts: ["Diameter": "50,724 km", "Year": "84 Earth years", "Type": "Ice giant"]),
+            Item(id: "neptune", title: "Neptune", symbol: "drop",
+                 summary: "The most distant planet, with the fastest winds.",
+                 facts: ["Diameter": "49,244 km", "Year": "165 Earth years", "Type": "Ice giant"]),
         ]),
-        Item(id: "comets", title: "Comets", symbol: "sparkles", summary: "Icy bodies that grow a glowing tail when they come near the Sun."),
+        Item(id: "comets", title: "Comets", symbol: "sparkles",
+             summary: "Icy bodies that grow a glowing tail when they come near the Sun.",
+             facts: ["Made of": "Ice, dust, and rock", "Origin": "Kuiper Belt and Oort Cloud", "Famous example": "Halley's Comet"]),
     ]
 
     static let recipes = [
-        Item(id: "breakfast", title: "Breakfast", symbol: "sunrise", summary: "Quick dishes to start the day.", children: [
-            Item(id: "pancakes", title: "Pancakes", symbol: "square.stack", summary: "Flour, milk, eggs, and a hot pan. Ready in 20 minutes."),
-            Item(id: "omelette", title: "Omelette", symbol: "frying.pan", summary: "Three eggs, butter, and any filling you like."),
+        Item(id: "breakfast", title: "Breakfast", symbol: "sunrise",
+             summary: "Quick dishes to start the day.",
+             facts: ["Recipes": "2", "Typical time": "10–20 minutes"], children: [
+            Item(id: "pancakes", title: "Pancakes", symbol: "square.stack",
+                 summary: "Flour, milk, eggs, and a hot pan. Ready in 20 minutes.",
+                 facts: ["Time": "20 minutes", "Serves": "4", "Difficulty": "Easy"]),
+            Item(id: "omelette", title: "Omelette", symbol: "frying.pan",
+                 summary: "Three eggs, butter, and any filling you like.",
+                 facts: ["Time": "10 minutes", "Serves": "1", "Difficulty": "Easy"]),
         ]),
-        Item(id: "mains", title: "Main Courses", symbol: "fork.knife.circle", summary: "Larger dishes for lunch or dinner.", children: [
-            Item(id: "pasta", title: "Pasta", symbol: "fork.knife", summary: "A base for many fast dinners.", children: [
-                Item(id: "carbonara", title: "Carbonara", symbol: "flame", summary: "Eggs, pecorino, guanciale, and black pepper. No cream."),
-                Item(id: "pesto", title: "Pesto", symbol: "leaf", summary: "Basil, pine nuts, garlic, parmesan, and olive oil."),
+        Item(id: "mains", title: "Main Courses", symbol: "fork.knife.circle",
+             summary: "Larger dishes for lunch or dinner.",
+             facts: ["Recipes": "3", "Typical time": "20–40 minutes"], children: [
+            Item(id: "pasta", title: "Pasta", symbol: "fork.knife",
+                 summary: "A base for many fast dinners.",
+                 facts: ["Recipes": "2", "Cooking water": "Salted", "Serves": "4"], children: [
+                Item(id: "carbonara", title: "Carbonara", symbol: "flame",
+                     summary: "Eggs, pecorino, guanciale, and black pepper. No cream.",
+                     facts: ["Time": "25 minutes", "Serves": "4", "Difficulty": "Medium"]),
+                Item(id: "pesto", title: "Pesto", symbol: "leaf",
+                     summary: "Basil, pine nuts, garlic, parmesan, and olive oil.",
+                     facts: ["Time": "15 minutes", "Serves": "4", "Difficulty": "Easy"]),
             ]),
-            Item(id: "curry", title: "Chickpea Curry", symbol: "flame", summary: "Chickpeas simmered with tomato, ginger, and garam masala."),
+            Item(id: "curry", title: "Chickpea Curry", symbol: "flame",
+                 summary: "Chickpeas simmered with tomato, ginger, and garam masala.",
+                 facts: ["Time": "40 minutes", "Serves": "4", "Diet": "Vegan"]),
         ]),
-        Item(id: "dessert", title: "Desserts", symbol: "birthday.cake", summary: "Something sweet to finish.", children: [
-            Item(id: "brownies", title: "Brownies", symbol: "square.grid.2x2", summary: "Dense chocolate squares. Take them out while the center is soft."),
-            Item(id: "sorbet", title: "Lemon Sorbet", symbol: "snowflake", summary: "Lemon juice, sugar, and water, churned until smooth."),
+        Item(id: "dessert", title: "Desserts", symbol: "birthday.cake",
+             summary: "Something sweet to finish.",
+             facts: ["Recipes": "2", "Make ahead": "Yes"], children: [
+            Item(id: "brownies", title: "Brownies", symbol: "square.grid.2x2",
+                 summary: "Dense chocolate squares. Take them out while the center is soft.",
+                 facts: ["Time": "45 minutes", "Makes": "16 squares", "Oven": "180 °C"]),
+            Item(id: "sorbet", title: "Lemon Sorbet", symbol: "snowflake",
+                 summary: "Lemon juice, sugar, and water, churned until smooth.",
+                 facts: ["Time": "4 hours", "Serves": "6", "Diet": "Vegan"]),
         ]),
-        Item(id: "bread", title: "Country Bread", symbol: "oven", summary: "A slow loaf with a crisp crust. Start the dough the night before."),
+        Item(id: "bread", title: "Country Bread", symbol: "oven",
+             summary: "A slow loaf with a crisp crust. Start the dough the night before.",
+             facts: ["Time": "18 hours", "Makes": "1 loaf", "Oven": "240 °C"]),
     ]
 
     static let travel = [
-        Item(id: "japan", title: "Japan", symbol: "tram", summary: "Two weeks by train, from Tokyo to Kyoto.", children: [
-            Item(id: "tokyo", title: "Tokyo", symbol: "building.2", summary: "Five days of food, museums, and neighborhood walks.", children: [
-                Item(id: "shibuya", title: "Shibuya", symbol: "figure.walk", summary: "The famous crossing, best seen in the evening."),
-                Item(id: "asakusa", title: "Asakusa", symbol: "building.columns", summary: "Old streets around the Senso-ji temple."),
+        Item(id: "japan", title: "Japan", symbol: "tram",
+             summary: "Two weeks by train, from Tokyo to Kyoto.",
+             facts: ["Length": "14 days", "Best season": "Spring", "Currency": "Yen"], children: [
+            Item(id: "tokyo", title: "Tokyo", symbol: "building.2",
+                 summary: "Five days of food, museums, and neighborhood walks.",
+                 facts: ["Stay": "5 days", "Getting around": "Metro", "Language": "Japanese"], children: [
+                Item(id: "shibuya", title: "Shibuya", symbol: "figure.walk",
+                     summary: "The famous crossing, best seen in the evening.",
+                     facts: ["Best time": "Evening", "Plan for": "2 hours", "Cost": "Free"]),
+                Item(id: "asakusa", title: "Asakusa", symbol: "building.columns",
+                     summary: "Old streets around the Senso-ji temple.",
+                     facts: ["Best time": "Morning", "Plan for": "3 hours", "Cost": "Free"]),
             ]),
-            Item(id: "kyoto", title: "Kyoto", symbol: "leaf", summary: "Temples, gardens, and the Arashiyama bamboo grove."),
+            Item(id: "kyoto", title: "Kyoto", symbol: "leaf",
+                 summary: "Temples, gardens, and the Arashiyama bamboo grove.",
+                 facts: ["Stay": "4 days", "Getting around": "Bus and bicycle", "From Tokyo": "2 h 15 min by train"]),
         ]),
-        Item(id: "italy", title: "Italy", symbol: "building.columns", summary: "A slow trip through three cities.", children: [
-            Item(id: "rome", title: "Rome", symbol: "building.columns", summary: "The Forum, the Pantheon, and late dinners in Trastevere."),
-            Item(id: "florence", title: "Florence", symbol: "paintpalette", summary: "Renaissance art within a short walk."),
-            Item(id: "venice", title: "Venice", symbol: "ferry", summary: "Canals and quiet back streets early in the morning."),
+        Item(id: "italy", title: "Italy", symbol: "building.columns",
+             summary: "A slow trip through three cities.",
+             facts: ["Length": "10 days", "Best season": "Early autumn", "Currency": "Euro"], children: [
+            Item(id: "rome", title: "Rome", symbol: "building.columns",
+                 summary: "The Forum, the Pantheon, and late dinners in Trastevere.",
+                 facts: ["Stay": "4 days", "Getting around": "On foot", "Language": "Italian"]),
+            Item(id: "florence", title: "Florence", symbol: "paintpalette",
+                 summary: "Renaissance art within a short walk.",
+                 facts: ["Stay": "3 days", "Getting around": "On foot", "From Rome": "1 h 30 min by train"]),
+            Item(id: "venice", title: "Venice", symbol: "ferry",
+                 summary: "Canals and quiet back streets early in the morning.",
+                 facts: ["Stay": "3 days", "Getting around": "Water bus", "From Florence": "2 h 15 min by train"]),
         ]),
-        Item(id: "iceland", title: "Iceland", symbol: "mountain.2", summary: "Drive the ring road past waterfalls, glaciers, and black beaches."),
-        Item(id: "packing", title: "Packing List", symbol: "suitcase", summary: "What to bring on every trip.", children: [
-            Item(id: "documents", title: "Documents", symbol: "doc.text", summary: "Passport, insurance, and printed reservations."),
-            Item(id: "electronics", title: "Electronics", symbol: "cable.connector", summary: "Charger, plug adapter, and headphones."),
+        Item(id: "iceland", title: "Iceland", symbol: "mountain.2",
+             summary: "Drive the ring road past waterfalls, glaciers, and black beaches.",
+             facts: ["Length": "8 days", "Best season": "Summer", "Currency": "Króna"]),
+        Item(id: "packing", title: "Packing List", symbol: "suitcase",
+             summary: "What to bring on every trip.",
+             facts: ["Lists": "2", "Bags": "1 carry-on"], children: [
+            Item(id: "documents", title: "Documents", symbol: "doc.text",
+                 summary: "Passport, insurance, and printed reservations.",
+                 facts: ["Items": "3", "Keep in": "Carry-on"]),
+            Item(id: "electronics", title: "Electronics", symbol: "cable.connector",
+                 summary: "Charger, plug adapter, and headphones.",
+                 facts: ["Items": "3", "Keep in": "Carry-on"]),
         ]),
     ]
 
     static let music = [
-        Item(id: "strings", title: "Strings", symbol: "guitars", summary: "Instruments that make sound with vibrating strings.", children: [
-            Item(id: "bowed", title: "Bowed", symbol: "line.diagonal", summary: "Played mainly with a bow.", children: [
-                Item(id: "violin", title: "Violin", symbol: "music.note", summary: "The smallest and highest member of its family."),
-                Item(id: "cello", title: "Cello", symbol: "music.note", summary: "Played seated, with a range close to the human voice."),
+        Item(id: "strings", title: "Strings", symbol: "guitars",
+             summary: "Instruments that make sound with vibrating strings.",
+             facts: ["Played by": "Bowing or plucking", "Examples": "3"], children: [
+            Item(id: "bowed", title: "Bowed", symbol: "line.diagonal",
+                 summary: "Played mainly with a bow.",
+                 facts: ["Strings": "4", "Examples": "2"], children: [
+                Item(id: "violin", title: "Violin", symbol: "music.note",
+                     summary: "The smallest and highest member of its family.",
+                     facts: ["Strings": "4", "Tuning": "G D A E", "Clef": "Treble"]),
+                Item(id: "cello", title: "Cello", symbol: "music.note",
+                     summary: "Played seated, with a range close to the human voice.",
+                     facts: ["Strings": "4", "Tuning": "C G D A", "Clef": "Bass"]),
             ]),
-            Item(id: "guitar", title: "Guitar", symbol: "guitars", summary: "Six strings, plucked or strummed."),
+            Item(id: "guitar", title: "Guitar", symbol: "guitars",
+                 summary: "Six strings, plucked or strummed.",
+                 facts: ["Strings": "6", "Tuning": "E A D G B E", "Clef": "Treble"]),
         ]),
-        Item(id: "wind", title: "Wind", symbol: "wind", summary: "Instruments that make sound with moving air.", children: [
-            Item(id: "flute", title: "Flute", symbol: "music.note", summary: "A woodwind without a reed."),
-            Item(id: "trumpet", title: "Trumpet", symbol: "horn", summary: "A bright brass instrument with three valves."),
+        Item(id: "wind", title: "Wind", symbol: "wind",
+             summary: "Instruments that make sound with moving air.",
+             facts: ["Played by": "Blowing", "Examples": "2"], children: [
+            Item(id: "flute", title: "Flute", symbol: "music.note",
+                 summary: "A woodwind without a reed.",
+                 facts: ["Family": "Woodwind", "Range": "3 octaves", "Clef": "Treble"]),
+            Item(id: "trumpet", title: "Trumpet", symbol: "horn",
+                 summary: "A bright brass instrument with three valves.",
+                 facts: ["Family": "Brass", "Valves": "3", "Clef": "Treble"]),
         ]),
-        Item(id: "piano", title: "Piano", symbol: "pianokeys", summary: "88 keys that move felt hammers to strike the strings."),
-        Item(id: "percussion", title: "Percussion", symbol: "metronome", summary: "Instruments you strike, shake, or scrape.", children: [
-            Item(id: "timpani", title: "Timpani", symbol: "circle.circle", summary: "Large tuned drums with a pedal that changes the pitch."),
-            Item(id: "marimba", title: "Marimba", symbol: "pianokeys.inverse", summary: "Wooden bars over resonator tubes, played with soft mallets."),
+        Item(id: "piano", title: "Piano", symbol: "pianokeys",
+             summary: "88 keys that move felt hammers to strike the strings.",
+             facts: ["Keys": "88", "Pedals": "3", "Range": "Over 7 octaves"]),
+        Item(id: "percussion", title: "Percussion", symbol: "metronome",
+             summary: "Instruments you strike, shake, or scrape.",
+             facts: ["Played by": "Striking or shaking", "Examples": "2"], children: [
+            Item(id: "timpani", title: "Timpani", symbol: "circle.circle",
+                 summary: "Large tuned drums with a pedal that changes the pitch.",
+                 facts: ["Pitch": "Tuned", "Played with": "Felt mallets", "Clef": "Bass"]),
+            Item(id: "marimba", title: "Marimba", symbol: "pianokeys.inverse",
+                 summary: "Wooden bars over resonator tubes, played with soft mallets.",
+                 facts: ["Pitch": "Tuned", "Bars": "Rosewood", "Played with": "Yarn mallets"]),
         ]),
     ]
 }

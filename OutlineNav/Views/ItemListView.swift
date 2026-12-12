@@ -9,29 +9,16 @@ struct ItemListView: View {
             Section(topic.title) {
                 ForEach(topic.items) { item in
                     NavigationLink(value: OutlineRoute(topic: topic, itemID: item.id)) {
-                        ItemRow(item: item)
+                        Label {
+                            Text(item.title)
+                            Text(item.summary)
+                        } icon: {
+                            Image(systemName: item.symbol)
+                        }
                     }
                 }
             }
             .headerProminence(.increased)
-        }
-    }
-}
-
-private struct ItemRow: View {
-    let item: Item
-
-    var body: some View {
-        Label {
-            VStack(alignment: .leading) {
-                Text(item.title)
-                Text(item.summary)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        } icon: {
-            Image(systemName: item.symbol)
         }
     }
 }

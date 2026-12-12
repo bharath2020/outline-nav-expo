@@ -2,11 +2,12 @@ import Foundation
 
 /// A node in a topic's outline. Leaf items have `nil` children, so the outline
 /// shows a disclosure arrow only where there is something to expand.
-struct Item: Identifiable, Hashable {
+struct Item: Identifiable {
     let id: String
     let title: String
     let symbol: String
     let summary: String
+    let facts: KeyValuePairs<String, String>
     var children: [Item]?
 }
 

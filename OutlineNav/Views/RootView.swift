@@ -16,7 +16,7 @@ struct RootView: View {
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
-            .navigationTitle(selectedTopic.title) // Names the Back button.
+            .navigationTitle(selectedTopic.title)
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: OutlineRoute.self) { route in
                 OutlineScreen(route: route)

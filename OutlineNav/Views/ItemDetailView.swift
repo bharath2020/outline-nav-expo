@@ -4,21 +4,14 @@ struct ItemDetailView: View {
     let item: Item
 
     var body: some View {
-        Form {
+        List {
             Section {
-                VStack(spacing: 12) {
-                    Image(systemName: item.symbol)
-                        .font(.system(size: 64))
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
-                    Text(item.title)
-                        .font(.largeTitle.bold())
-                    Text(item.summary)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                Label(item.summary, systemImage: item.symbol)
+            }
+            Section("Facts") {
+                ForEach(item.facts, id: \.key) { fact in
+                    LabeledContent(fact.key, value: fact.value)
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
             }
             if let children = item.children {
                 Section("Contains") {
@@ -28,7 +21,8 @@ struct ItemDetailView: View {
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle(item.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
     }
 }
