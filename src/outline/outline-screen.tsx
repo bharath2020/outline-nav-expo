@@ -193,6 +193,8 @@ function useColumnVisibility() {
   }, [requested]);
 
   const changeSizeClass = (value: boolean) => {
+    // The first event only reports the current size class.
+    if (value === isCompact) return;
     requestVisibility(undefined);
     setIsCompact(value);
   };
