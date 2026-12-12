@@ -53,9 +53,15 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
   const space = spaces[spaceId];
   const outline = useOutlineState(space.items, initialItemId);
   const [options, changeOptions] = useOutlineOptions();
-  const { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility } =
-    useColumnVisibility();
-  const [compactColumn, setCompactColumn] = useState<NavigationSplitViewColumn>('detail');
+  const {
+    isCompact,
+    changeSizeClass,
+    visibility,
+    setVisibility,
+    requestVisibility,
+    compactColumn,
+    setCompactColumn,
+  } = useColumns();
 
   const selectedItem = pathTo(outline.selection, space.items)?.at(-1);
   const isOutlineHidden = !isCompact && visibility === 'detailOnly';
@@ -171,16 +177,17 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
 }
 
 /**
- * Whether the split view shows its outline, which folding the window must not change.
+ * Which columns the split view shows. Folding the window must not hide the outline.
  *
  * As the window folds or unfolds, SwiftUI hides the outline and shows it again. @expo/ui compares
  * each of these changes with a prop that JavaScript has not updated yet, so only the first arrives
  * and the outline would stay hidden. The size class event always follows it, so a requested change
  * waits a moment and is dropped when the size class changes.
  */
-function useColumnVisibility() {
+function useColumns() {
   const [isCompact, setIsCompact] = useState(false);
   const [visibility, setVisibility] = useState<NavigationSplitViewVisibility>('all');
+  const [compactColumn, setCompactColumn] = useState<NavigationSplitViewColumn>('detail');
   const [requested, requestVisibility] = useState<NavigationSplitViewVisibility>();
 
   useEffect(() => {
@@ -197,8 +204,19 @@ function useColumnVisibility() {
     if (value === isCompact) return;
     requestVisibility(undefined);
     setIsCompact(value);
+    // The split view starts at the detail each time it becomes compact. If this still said
+    // otherwise, the detail's toolbar would stay empty after a few folds.
+    if (!value) setCompactColumn('detail');
   };
-  return { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility };
+  return {
+    isCompact,
+    changeSizeClass,
+    visibility,
+    setVisibility,
+    requestVisibility,
+    compactColumn,
+    setCompactColumn,
+  };
 }
 
 /**
