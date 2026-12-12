@@ -11,6 +11,9 @@ export const removeSidebarToggle = () => createModifier('removeSidebarToggle');
 export const toolbarSpacer = (placement: 'topBarLeading' | 'topBarTrailing') =>
   createModifier('toolbarSpacer', { placement });
 
+/** SwiftUI's `navigationBarBackButtonHidden`. */
+export const hideBackButton = (isHidden: boolean) => createModifier('hideBackButton', { isHidden });
+
 /**
  * Reports SwiftUI's `horizontalSizeClass`, when the view appears and on each change. While it is
  * compact, a split view shows one column at a time. The window's width can't tell: an iPhone Duo is

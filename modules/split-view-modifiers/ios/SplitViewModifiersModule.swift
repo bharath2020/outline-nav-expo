@@ -15,6 +15,9 @@ public class SplitViewModifiersModule: Module {
       ViewModifierRegistry.register("toolbarSpacer") { params, _, _ in
         FixedToolbarSpacer(isLeading: params["placement"] as? String == "topBarLeading")
       }
+      ViewModifierRegistry.register("hideBackButton") { params, _, _ in
+        HideBackButton(isHidden: params["isHidden"] as? Bool ?? true)
+      }
       ViewModifierRegistry.register("onHorizontalSizeClassChange") { _, _, sendEvent in
         HorizontalSizeClassObserver(sendEvent: sendEvent)
       }
@@ -32,6 +35,7 @@ public class SplitViewModifiersModule: Module {
     OnDestroy {
       ViewModifierRegistry.unregister("removeSidebarToggle")
       ViewModifierRegistry.unregister("toolbarSpacer")
+      ViewModifierRegistry.unregister("hideBackButton")
       ViewModifierRegistry.unregister("onHorizontalSizeClassChange")
       ViewModifierRegistry.unregister("keepRowVisible")
       ViewModifierRegistry.unregister("rowSelection")
@@ -61,6 +65,16 @@ private struct FixedToolbarSpacer: ViewModifier {
     } else {
       content
     }
+  }
+}
+
+private struct HideBackButton: ViewModifier {
+  let isHidden: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .navigationBarBackButtonHidden(isHidden)
+      .background(BackSwipeKeeper(isActive: isHidden))
   }
 }
 
@@ -106,15 +120,14 @@ private struct RowSelection: ViewModifier {
   let isSelected: Bool
   let fillsRow: Bool
 
+  @ViewBuilder
   func body(content: Content) -> some View {
-    content.listRowBackground(isSelected ? highlight : nil)
-  }
-
-  @ViewBuilder private var highlight: some View {
     if fillsRow {
-      Color(.systemGray4)
+      // Without a selection, the row keeps the list's own background: a part of the card.
+      content.listRowBackground(isSelected ? Color(.systemGray4) : nil)
     } else {
-      Capsule().fill(Color(.systemFill))
+      // Always there, because the list doesn't add a background while its column is hidden.
+      content.listRowBackground(Capsule().fill(isSelected ? Color(.systemFill) : .clear))
     }
   }
 }

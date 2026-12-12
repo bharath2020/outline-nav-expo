@@ -92,7 +92,11 @@ export function AdaptiveSplitView({
 
   return (
     <SplitViewContext
-      value={{ isCompact, relocatedButtons: isSidebarHidden ? [...home, ...toggle] : [] }}
+      value={{
+        isCompact,
+        isSidebarHidden,
+        relocatedButtons: isSidebarHidden ? [...home, ...toggle] : [],
+      }}
     >
       <Host style={{ flex: 1 }} ignoreSafeArea="all">
         <NavigationSplitView

@@ -1,6 +1,8 @@
 import { NavigationDestination, NavigationStack } from '@expo/ui/swift-ui';
 import { useState, type ReactElement } from 'react';
 
+import { DetailStackContext } from './detail-stack-context';
+
 type DetailStackProps = {
   /** The ids of the screens, from the root to the top one. The same id can be there twice. */
   stack: string[];
@@ -13,25 +15,45 @@ type DetailStackProps = {
 /** A native navigation stack for the detail column of an `AdaptiveSplitView`. */
 export function DetailStack({ stack, onStackChange, renderScreen }: DetailStackProps) {
   const [root, ...pushed] = stack;
-  // The depth makes each value unique.
-  const path = pushed.map((id, index) => `${index} ${id}`);
 
   // A popped screen stays mounted until the next push, or it would be blank while it slides away.
   const [mounted, setMounted] = useState(pushed);
   if (pushed.some((id, index) => id !== mounted[index])) setMounted(pushed);
 
+  const screens = [root, ...mounted];
+  const [titles, setTitles] = useState<Record<string, string>>({});
+
+  const renderAt = (id: string, depth: number) => (
+    <DetailStackContext
+      value={{
+        earlierTitles: screens.slice(0, depth).map((earlier) => titles[earlier] ?? ''),
+        goBackTo: (index) => onStackChange(stack.slice(0, index + 1)),
+        setTitle: (title) =>
+          setTitles((current) => (current[id] === title ? current : { ...current, [id]: title })),
+      }}
+    >
+      {renderScreen(id)}
+    </DetailStackContext>
+  );
+
   return (
     <NavigationStack
-      path={path}
+      path={pushed.map(destinationValue)}
       // The user can only go back. Pushes come from `stack`.
       onPathChange={(newPath) => onStackChange(stack.slice(0, newPath.length + 1))}
     >
-      {renderScreen(root)}
-      {mounted.map((id, index) => (
-        <NavigationDestination key={`${index} ${id}`} value={`${index} ${id}`}>
-          {renderScreen(id)}
-        </NavigationDestination>
-      ))}
+      {renderAt(root, 0)}
+      {mounted.map((id, index) => {
+        const value = destinationValue(id, index);
+        return (
+          <NavigationDestination key={value} value={value}>
+            {renderAt(id, index + 1)}
+          </NavigationDestination>
+        );
+      })}
     </NavigationStack>
   );
 }
+
+/** The index makes each value unique. */
+const destinationValue = (id: string, index: number) => `${index} ${id}`;
