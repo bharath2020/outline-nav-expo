@@ -10,7 +10,10 @@ A small native SwiftUI app for iPad. It uses mock data only.
   full window, tab bar or sidebar included.
 - The pushed screen shows an outline of the tab's items on the left and the
   selected item's detail on the right. Tap a row to select it. Tap its arrow to
-  expand it. The Back button returns to the same tab.
+  expand it. Scroll the outline sideways to read deep levels. The Home button
+  returns to the same tab.
+- In a narrow window, the outline and the detail are separate screens, each with
+  a Back button.
 
 ## Open and run
 
@@ -37,5 +40,6 @@ xcodebuild -project OutlineNav.xcodeproj -scheme OutlineNav \
 | `Views/RootView.swift` | `NavigationStack` around the `TabView`, which is what lets a push cover the tabs |
 | `Views/ItemListView.swift` | The list in each tab |
 | `Views/OutlineScreen.swift` | The pushed screen: a `NavigationSplitView`, or outline then detail in a narrow window |
+| `Views/OutlineTree.swift` | The wide layout's outline, custom because `List` cannot scroll sideways |
 | `Views/ItemDetailView.swift` | Detail for the selected item |
 | `Models/` | `Item`, `Topic` (the tabs), and the mock data |

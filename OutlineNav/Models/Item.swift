@@ -69,4 +69,12 @@ extension [Item] {
         }
         return nil
     }
+    /// The IDs of the items above the given one, from the top down, or `nil` if it isn't here.
+    func ancestorIDs(ofID id: Item.ID) -> [Item.ID]? {
+        for item in self {
+            if item.id == id { return [] }
+            if let path = item.children?.ancestorIDs(ofID: id) { return [item.id] + path }
+        }
+        return nil
+    }
 }
