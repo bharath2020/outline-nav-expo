@@ -1,8 +1,10 @@
 import {
   Button,
+  Capsule,
   Group,
   Host,
   NavigationSplitView,
+  Overlay,
   RNHostView,
   Toolbar,
   ToolbarItem,
@@ -10,13 +12,17 @@ import {
   type NavigationSplitViewVisibility,
 } from '@expo/ui/swift-ui';
 import {
+  accessibilityHidden,
   background,
+  foregroundStyle,
+  frame,
   ignoreSafeArea,
   labelStyle,
   navigationBarTitleDisplayMode,
   navigationSplitViewColumnWidth,
   navigationSplitViewStyle,
   navigationTitle,
+  padding,
 } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -54,6 +60,9 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
   const selectedItem = pathTo(outline.selection, space.items)?.at(-1);
   const isOutlineHidden = !isCompact && visibility === 'detailOnly';
   const scrollsSideways = options.engine === 'react-native' && options.style === 'scrolling';
+
+  // Over the detail, the column has a fixed width.
+  const isResizable = !isCompact && !scrollsSideways && options.layout !== 'prominentDetail';
 
   const homeButton = <IconButton label="Home" icon="house" onPress={() => router.back()} />;
   const sidebarToggle = (
@@ -97,19 +106,26 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
               }),
             ]}
           >
-            {options.engine === 'expo-ui' ? (
-              <ExpoUIOutline items={space.items} state={state} />
-            ) : (
-              <Group modifiers={[ignoreSafeArea({ edges: 'vertical' })]}>
-                <RNHostView>
-                  <ReactNativeOutline
-                    items={space.items}
-                    state={state}
-                    scrollsSideways={scrollsSideways}
-                  />
-                </RNHostView>
-              </Group>
-            )}
+            <Overlay alignment="trailing">
+              {options.engine === 'expo-ui' ? (
+                <ExpoUIOutline items={space.items} state={state} />
+              ) : (
+                <Group modifiers={[ignoreSafeArea({ edges: 'vertical' })]}>
+                  <RNHostView>
+                    <ReactNativeOutline
+                      items={space.items}
+                      state={state}
+                      scrollsSideways={scrollsSideways}
+                    />
+                  </RNHostView>
+                </Group>
+              )}
+              {isResizable && (
+                <Overlay.Content>
+                  <ColumnGrip />
+                </Overlay.Content>
+              )}
+            </Overlay>
             <Toolbar.Content>
               <ToolbarItem placement="topBarLeading">{homeButton}</ToolbarItem>
               {/* `Toolbar` adds each item before the previous one, so the last one comes first. */}
@@ -181,6 +197,23 @@ function useColumnVisibility() {
     setIsCompact(value);
   };
   return { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility };
+}
+
+/**
+ * Shows that the column's edge can be dragged, because the system shows nothing there. It is only
+ * a picture: the split view handles the drag.
+ */
+function ColumnGrip() {
+  return (
+    <Capsule
+      modifiers={[
+        foregroundStyle({ type: 'hierarchical', style: 'secondary' }),
+        frame({ width: 5, height: 36 }),
+        padding({ trailing: 4 }),
+        accessibilityHidden(),
+      ]}
+    />
+  );
 }
 
 type IconButtonProps = {

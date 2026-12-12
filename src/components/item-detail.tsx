@@ -37,6 +37,7 @@ export function ItemDetail({ item }: { item: Item }) {
 
 const styles = StyleSheet.create({
   detail: { flex: 1 },
-  content: { gap: 24, paddingHorizontal: 20, paddingBottom: 20 },
+  // The top padding matters on an unfolded iPhone Duo, where no bar or status bar is above it.
+  content: { gap: 24, paddingTop: 16, paddingHorizontal: 20, paddingBottom: 20 },
   title: { marginBottom: -12, fontSize: 34, fontWeight: 'bold', color: PlatformColor('label') },
 });
