@@ -5,7 +5,7 @@ enum MockData {
         .page("Engineering Home", symbol: "house",
               excerpt: "Start here for team contacts, system diagrams, and the current on-call rotation.",
               author: "Priya Nair", updated: "Dec 7, 2026", labels: "home, engineering"),
-        .folder("Architecture", updated: "Dec 9, 2026", children: [
+        .folder("Architecture", summary: "Service designs and decision records.", updated: "Dec 9, 2026", children: [
             .page("Service overview",
                   excerpt: "How our backend services fit together, who owns each one, and how they communicate.",
                   author: "Marcus Lee", updated: "Dec 9, 2026", labels: "architecture, services", children: [
@@ -49,7 +49,7 @@ enum MockData {
                       author: "Daniel Kim", updated: "Nov 12, 2026", labels: "ios, keychain")
             ),
         ]),
-        .folder("Runbooks", updated: "Dec 8, 2026", children: [
+        .folder("Runbooks", summary: "Step-by-step guides for incidents and routine operations.", updated: "Dec 8, 2026", children: [
             .page("On-call guide",
                   excerpt: "What to do in the first 15 minutes after a page, and when to escalate.",
                   author: "Hannah Weber", updated: "Dec 8, 2026", labels: "on-call, runbook"),
@@ -57,7 +57,7 @@ enum MockData {
                   excerpt: "Steps to promote the standby database and confirm that writes recover.",
                   author: "Daniel Kim", updated: "Oct 27, 2026", labels: "database, runbook"),
         ]),
-        .folder("Meeting notes", updated: "Dec 8, 2026", children: [
+        .folder("Meeting notes", summary: "Notes and decisions from sprint meetings.", updated: "Dec 8, 2026", children: [
             .page("2026-12-08 Sprint review",
                   excerpt: "Demoed offline sync and the new search index. Two items moved to the next sprint.",
                   author: "Priya Nair", updated: "Dec 8, 2026", labels: "meeting-notes, sprint-24"),
@@ -88,7 +88,7 @@ enum MockData {
                   excerpt: "Early ideas for guest access and team templates. Not yet reviewed.",
                   author: "Tom Alvarez", updated: "Dec 5, 2026", status: "Rough draft", labels: "goals, q2"),
         ]),
-        .folder("Requirements", updated: "Dec 9, 2026", children: [
+        .folder("Requirements", summary: "What we plan to build, and why.", updated: "Dec 9, 2026", children: [
             .page("PRD: Offline editing",
                   excerpt: "People can read and edit recent pages without a connection, then sync later.",
                   author: "Tom Alvarez", updated: "Dec 9, 2026", labels: "prd, offline", children: [
@@ -129,7 +129,7 @@ enum MockData {
                       author: "Tom Alvarez", updated: "Nov 4, 2026", labels: "keyboard, edge-cases")
             ),
         ]),
-        .folder("Customer research", updated: "Nov 20, 2026", children: [
+        .folder("Customer research", summary: "Interviews, surveys, and what we learned from them.", updated: "Nov 20, 2026", children: [
             .page("Interview summary: field teams",
                   excerpt: "Eight interviews with people who work on tablets in places with poor coverage.",
                   author: "Aisha Khan", updated: "Nov 20, 2026", labels: "research, interviews"),
@@ -146,7 +146,7 @@ enum MockData {
         .page("Design Home", symbol: "house",
               excerpt: "How the design team works, where to find files, and how to ask for a review.",
               author: "Noah Berg", updated: "Dec 3, 2026", labels: "home, design"),
-        .folder("Design system", updated: "Dec 9, 2026", children: [
+        .folder("Design system", summary: "Shared styles, components, and patterns for every product.", updated: "Dec 9, 2026", children: [
             .page("Foundations",
                   excerpt: "The shared basics that every screen uses: color, type, and spacing.",
                   author: "Mei Tanaka", updated: "Nov 28, 2026", labels: "design-system", children: [
@@ -194,7 +194,7 @@ enum MockData {
                       author: "Mei Tanaka", updated: "Nov 6, 2026", labels: "accessibility, color")
             ),
         ]),
-        .folder("Projects", updated: "Dec 8, 2026", children: [
+        .folder("Projects", summary: "Design work in progress, one page per project.", updated: "Dec 8, 2026", children: [
             .page("iPad navigation",
                   excerpt: "Explorations for tabs, sidebars, and the full-screen page tree.",
                   author: "Mei Tanaka", updated: "Dec 8, 2026", labels: "ipad, navigation"),
@@ -211,7 +211,7 @@ enum MockData {
         .page("Handbook Home", symbol: "house",
               excerpt: "Everything you need to know about how we work together, in one place.",
               author: "Grace Okafor", updated: "Dec 1, 2026", labels: "home, handbook"),
-        .folder("Onboarding", updated: "Nov 30, 2026", children: [
+        .folder("Onboarding", summary: "Everything a new teammate needs to get started.", updated: "Nov 30, 2026", children: [
             .page("Your first week",
                   excerpt: "A day-by-day plan for new teammates, from laptop setup to a first task.",
                   author: "Grace Okafor", updated: "Nov 30, 2026", labels: "onboarding", children: [
@@ -226,7 +226,7 @@ enum MockData {
                   excerpt: "What a buddy does, and how we match buddies with new teammates.",
                   author: "Liam Chen", updated: "Sep 22, 2026", labels: "onboarding, buddy"),
         ]),
-        .folder("Policies", updated: "Dec 4, 2026", children: [
+        .folder("Policies", summary: "The rules we follow for time off, travel, and security.", updated: "Dec 4, 2026", children: [
             .page("Time off",
                   excerpt: "How to request vacation, sick days, and parental leave.",
                   author: "Grace Okafor", updated: "Dec 4, 2026", labels: "policy, time-off"),

@@ -8,6 +8,9 @@ struct Item: Identifiable {
     var id: String { title }
     let title: String
     let symbol: String
+    /// Shown under the title in the tab's list.
+    let subtitle: String
+    /// Shown at the top of the detail.
     let summary: String
     let facts: KeyValuePairs<String, String>
     var children: [Item]?
@@ -27,6 +30,7 @@ extension Item {
         Item(
             title: title,
             symbol: symbol,
+            subtitle: excerpt,
             summary: excerpt,
             facts: [
                 "Type": "Page",
@@ -39,12 +43,13 @@ extension Item {
         )
     }
 
-    static func folder(_ title: String, updated: String, children: [Item]) -> Item {
+    static func folder(_ title: String, summary: String, updated: String, children: [Item]) -> Item {
         let count = children.count == 1 ? "1 item" : "\(children.count) items"
         return Item(
             title: title,
             symbol: "folder",
-            summary: count,
+            subtitle: count,
+            summary: summary,
             facts: ["Type": "Folder", "Contents": count, "Last updated": updated],
             children: children
         )

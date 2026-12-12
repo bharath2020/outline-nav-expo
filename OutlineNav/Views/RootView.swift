@@ -8,20 +8,26 @@ struct RootView: View {
     /// Read here because a screen covered by a push doesn't see window size changes.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+    private var isRegular: Bool { horizontalSizeClass == .regular }
+
     var body: some View {
         NavigationStack {
             TabView(selection: $selectedTopic) {
                 ForEach(Topic.allCases) { topic in
                     Tab(topic.title, systemImage: topic.symbol, value: topic) {
-                        ItemListView(topic: topic)
+                        ItemListView(topic: topic, showsHeader: isRegular)
                     }
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
             .navigationTitle(selectedTopic.title)
-            .toolbarVisibility(.hidden, for: .navigationBar)
+            .navigationSubtitle(selectedTopic.key)
+            .navigationBarTitleDisplayMode(.inline)
+            // In regular width this bar would push the tab bar or sidebar down,
+            // so the list shows the title instead.
+            .toolbarVisibility(isRegular ? .hidden : .visible, for: .navigationBar)
             .navigationDestination(for: OutlineRoute.self) { route in
-                OutlineScreen(route: route, isRegular: horizontalSizeClass == .regular)
+                OutlineScreen(route: route, isRegular: isRegular)
             }
         }
     }
