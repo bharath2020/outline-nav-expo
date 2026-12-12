@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
-  s.name           = 'OutlineToolbar'
+  s.name           = 'SplitViewModifiers'
   s.version        = '1.0.0'
-  s.summary        = 'SwiftUI toolbar modifiers that @expo/ui 58 does not have'
+  s.summary        = 'SwiftUI split view modifiers that @expo/ui 58 does not have'
   s.author         = ''
   s.homepage       = 'https://docs.expo.dev/modules/'
   s.license        = 'MIT'

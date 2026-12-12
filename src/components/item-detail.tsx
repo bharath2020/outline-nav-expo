@@ -36,7 +36,7 @@ export function ItemDetail({ item }: { item: Item }) {
 }
 
 const styles = StyleSheet.create({
-  detail: { flex: 1, backgroundColor: PlatformColor('systemGroupedBackground') },
+  detail: { flex: 1 },
   content: { gap: 24, paddingHorizontal: 20, paddingBottom: 20 },
   title: { marginBottom: -12, fontSize: 34, fontWeight: 'bold', color: PlatformColor('label') },
 });

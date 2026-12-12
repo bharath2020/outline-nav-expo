@@ -1,7 +1,0 @@
-{
-  "name": "outline-toolbar",
-  "version": "1.0.0",
-  "description": "SwiftUI toolbar modifiers that @expo/ui 58 does not have",
-  "main": "index.ts",
-  "private": true
-}

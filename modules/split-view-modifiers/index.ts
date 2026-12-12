@@ -1,0 +1,24 @@
+import { createModifier, type ModifierConfig } from '@expo/ui/swift-ui/modifiers';
+import { requireNativeModule } from 'expo';
+
+// Loads the native module, which registers the modifiers below with @expo/ui.
+requireNativeModule('SplitViewModifiers');
+
+/** SwiftUI's `toolbar(removing: .sidebarToggle)`. Use it on a split view's sidebar column. */
+export const removeSidebarToggle = () => createModifier('removeSidebarToggle');
+
+/** A SwiftUI `ToolbarSpacer(.fixed)`, which splits the items of one placement into two groups. */
+export const toolbarSpacer = (placement: 'topBarLeading' | 'topBarTrailing') =>
+  createModifier('toolbarSpacer', { placement });
+
+/**
+ * Reports SwiftUI's `horizontalSizeClass`, when the view appears and on each change. While it is
+ * compact, a split view shows one column at a time. The window's width can't tell: an iPhone Duo is
+ * compact at 678 points (folded, landscape) and regular at 669 points (unfolded, portrait).
+ */
+export const onHorizontalSizeClassChange = (
+  listener: (isCompact: boolean) => void,
+): ModifierConfig => ({
+  ...createModifier('onHorizontalSizeClassChange'),
+  eventListener: ({ isCompact }: { isCompact: boolean }) => listener(isCompact),
+});

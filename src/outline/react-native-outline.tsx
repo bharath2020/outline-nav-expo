@@ -98,7 +98,7 @@ const INDENTATION = 20;
 const styles = StyleSheet.create({
   outline: { flex: 1 },
   rows: { paddingHorizontal: 16 },
-  wideRows: { flexDirection: 'column', minWidth: '100%', paddingHorizontal: 16 },
+  wideRows: { flexGrow: 1, flexDirection: 'column', paddingHorizontal: 16 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

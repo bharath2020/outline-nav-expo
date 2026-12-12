@@ -10,6 +10,7 @@ import {
   type NavigationSplitViewVisibility,
 } from '@expo/ui/swift-ui';
 import {
+  background,
   ignoreSafeArea,
   labelStyle,
   navigationBarTitleDisplayMode,
@@ -19,11 +20,16 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { PlatformColor } from 'react-native';
 
 import { ItemDetail } from '@/components/item-detail';
 import { pathTo } from '@/data/items';
 import { spaces, type SpaceId } from '@/data/spaces';
-import { removeSidebarToggle, toolbarSpacer } from '../../modules/outline-toolbar';
+import {
+  onHorizontalSizeClassChange,
+  removeSidebarToggle,
+  toolbarSpacer,
+} from '../../modules/split-view-modifiers';
 
 import { ExpoUIOutline } from './expo-ui-outline';
 import { OutlineMenu } from './outline-menu';
@@ -41,11 +47,12 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
   const space = spaces[spaceId];
   const outline = useOutlineState(space.items, initialItemId);
   const [options, changeOptions] = useOutlineOptions();
+  const [isCompact, setIsCompact] = useState(false);
   const [visibility, setVisibility] = useState<NavigationSplitViewVisibility>('all');
   const [compactColumn, setCompactColumn] = useState<NavigationSplitViewColumn>('detail');
 
   const selectedItem = pathTo(outline.selection, space.items)?.at(-1);
-  const isOutlineHidden = visibility === 'detailOnly';
+  const isOutlineHidden = !isCompact && visibility === 'detailOnly';
   const scrollsSideways = options.engine === 'react-native' && options.style === 'scrolling';
 
   const homeButton = <IconButton label="Home" icon="house" onPress={() => router.back()} />;
@@ -68,10 +75,15 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
     <Host style={{ flex: 1 }} ignoreSafeArea="all">
       <NavigationSplitView
         columnVisibility={visibility}
-        onColumnVisibilityChange={setVisibility}
+        // As it collapses to one column, the split view reports that the outline is hidden. Without
+        // this check, the outline would stay hidden when the window is wide again.
+        onColumnVisibilityChange={(value) => !isCompact && setVisibility(value)}
         preferredCompactColumn={compactColumn}
         onPreferredCompactColumnChange={setCompactColumn}
-        modifiers={[navigationSplitViewStyle(options.layout)]}
+        modifiers={[
+          navigationSplitViewStyle(options.layout),
+          onHorizontalSizeClassChange(setIsCompact),
+        ]}
       >
         <NavigationSplitView.Sidebar>
           <Toolbar
@@ -103,7 +115,7 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
             <Toolbar.Content>
               <ToolbarItem placement="topBarLeading">{homeButton}</ToolbarItem>
               {/* `Toolbar` adds each item before the previous one, so the last one comes first. */}
-              <ToolbarItem placement="topBarTrailing">{sidebarToggle}</ToolbarItem>
+              {!isCompact && <ToolbarItem placement="topBarTrailing">{sidebarToggle}</ToolbarItem>}
               <ToolbarItem placement="topBarTrailing">
                 <OutlineMenu options={options} onChange={changeOptions} />
               </ToolbarItem>
@@ -115,7 +127,13 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
               the spacer that separates the buttons is a modifier, so it can only go between them. */}
           <Toolbar modifiers={[navigationSplitViewColumnWidth({ min: 320, ideal: 600 })]}>
             <Toolbar modifiers={isOutlineHidden ? [toolbarSpacer('topBarLeading')] : []}>
-              <Group modifiers={[ignoreSafeArea({ edges: 'vertical' })]}>
+              <Group
+                modifiers={[
+                  ignoreSafeArea({ edges: 'vertical' }),
+                  // Unlike the hosted view, it extends below the sidebar and the Duo's side bar.
+                  background(PlatformColor('systemGroupedBackground')),
+                ]}
+              >
                 <RNHostView>
                   <>{selectedItem && <ItemDetail item={selectedItem} />}</>
                 </RNHostView>

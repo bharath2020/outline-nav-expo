@@ -1,0 +1,7 @@
+{
+  "name": "split-view-modifiers",
+  "version": "1.0.0",
+  "description": "SwiftUI split view modifiers that @expo/ui 58 does not have",
+  "main": "index.ts",
+  "private": true
+}

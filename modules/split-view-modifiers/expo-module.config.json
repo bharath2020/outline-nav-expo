@@ -1,6 +1,6 @@
 {
   "platforms": ["apple"],
   "apple": {
-    "modules": ["OutlineToolbarModule"]
+    "modules": ["SplitViewModifiersModule"]
   }
 }
