@@ -23,3 +23,9 @@ export const onHorizontalSizeClassChange = (
   ...createModifier('onHorizontalSizeClassChange'),
   eventListener: ({ isCompact }: { isCompact: boolean }) => listener(isCompact),
 });
+
+/**
+ * Scrolls a list to the row with this `id` modifier when the list appears and when the horizontal
+ * size class changes, because a SwiftUI `List` goes back to its top then.
+ */
+export const keepRowVisible = (id: string) => createModifier('keepRowVisible', { id });

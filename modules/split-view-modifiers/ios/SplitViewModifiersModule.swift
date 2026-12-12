@@ -18,12 +18,16 @@ public class SplitViewModifiersModule: Module {
       ViewModifierRegistry.register("onHorizontalSizeClassChange") { _, _, sendEvent in
         HorizontalSizeClassObserver(sendEvent: sendEvent)
       }
+      ViewModifierRegistry.register("keepRowVisible") { params, _, _ in
+        RowRevealer(id: params["id"] as? String)
+      }
     }
 
     OnDestroy {
       ViewModifierRegistry.unregister("removeSidebarToggle")
       ViewModifierRegistry.unregister("toolbarSpacer")
       ViewModifierRegistry.unregister("onHorizontalSizeClassChange")
+      ViewModifierRegistry.unregister("keepRowVisible")
     }
   }
 }
@@ -69,5 +73,23 @@ private struct HorizontalSizeClassObserver: ViewModifier {
       // @expo/ui routes the event to the listener of the modifier with this name.
       sendEvent(["onHorizontalSizeClassChange": ["isCompact": sizeClass == .compact]])
     }
+  }
+}
+
+private struct RowRevealer: ViewModifier {
+  let id: String?
+  @Environment(\.horizontalSizeClass) private var sizeClass
+
+  func body(content: Content) -> some View {
+    ScrollViewReader { proxy in
+      content
+        .onAppear { reveal(with: proxy) }
+        .onChange(of: sizeClass) { _ in reveal(with: proxy) }
+    }
+  }
+
+  private func reveal(with proxy: ScrollViewProxy) {
+    // Waits until the list has its rows. Without an anchor, a row that is in view stays put.
+    DispatchQueue.main.async { proxy.scrollTo(id) }
   }
 }
