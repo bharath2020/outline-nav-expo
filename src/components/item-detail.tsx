@@ -4,7 +4,13 @@ import type { Item } from '@/data/items';
 
 import { ICON_ROW_INSET, Row, Section } from './grouped-list';
 
-export function ItemDetail({ item }: { item: Item }) {
+type ItemDetailProps = {
+  item: Item;
+  /** Called with a child's id when its row is pressed. */
+  onOpen: (id: string) => void;
+};
+
+export function ItemDetail({ item, onOpen }: ItemDetailProps) {
   return (
     <ScrollView
       // A new item starts at the top.
@@ -27,7 +33,12 @@ export function ItemDetail({ item }: { item: Item }) {
       {item.children && (
         <Section title="Contains" separatorInset={ICON_ROW_INSET}>
           {item.children.map((child) => (
-            <Row key={child.id} icon={child.symbol} title={child.title} />
+            <Row
+              key={child.id}
+              icon={child.symbol}
+              title={child.title}
+              onPress={() => onOpen(child.id)}
+            />
           ))}
         </Section>
       )}

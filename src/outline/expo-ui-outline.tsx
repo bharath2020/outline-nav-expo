@@ -1,22 +1,32 @@
-import { DisclosureGroup, Label, List } from '@expo/ui/swift-ui';
-import { id, lineLimit, listStyle, tag } from '@expo/ui/swift-ui/modifiers';
+import { Button, DisclosureGroup, Label, List } from '@expo/ui/swift-ui';
+import {
+  accessibilityAddTraits,
+  buttonStyle,
+  contentShape,
+  frame,
+  id,
+  lineLimit,
+  listStyle,
+  shapes,
+} from '@expo/ui/swift-ui/modifiers';
 
 import type { Item } from '@/data/items';
 
-import { keepRowVisible } from '../../modules/split-view-modifiers';
+import { keepRowVisible, rowSelection } from '../../modules/split-view-modifiers';
 
 import type { OutlineState } from './outline-state';
 
 type ExpoUIOutlineProps = { items: Item[]; state: OutlineState };
 
-/** The outline as a SwiftUI `List` in the sidebar style. */
+/**
+ * The outline as a SwiftUI `List` in the sidebar style.
+ *
+ * The list doesn't use its own `selection`: in a split view, SwiftUI empties the detail's stack
+ * when that changes, so the list could not follow the page on top of the stack.
+ */
 export function ExpoUIOutline({ items, state }: ExpoUIOutlineProps) {
   return (
-    <List
-      selection={[state.selection]}
-      onSelectionChange={([value]) => value !== undefined && state.select(String(value))}
-      modifiers={[listStyle('sidebar'), keepRowVisible(state.selection)]}
-    >
+    <List modifiers={[listStyle('sidebar'), keepRowVisible(state.selection)]}>
       {items.map((item) => (
         <Branch key={item.id} item={item} state={state} />
       ))}
@@ -25,22 +35,36 @@ export function ExpoUIOutline({ items, state }: ExpoUIOutlineProps) {
 }
 
 function Branch({ item, state }: { item: Item; state: OutlineState }) {
-  const label = (
-    <Label
-      title={item.title}
-      systemImage={item.symbol}
-      modifiers={[lineLimit(1), tag(item.id), id(item.id)]}
-    />
+  const isSelected = state.selection === item.id;
+  const row = (
+    <Button
+      onPress={() => state.open(item.id)}
+      modifiers={[
+        buttonStyle('plain'),
+        id(item.id),
+        rowSelection(isSelected),
+        ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : []),
+      ]}
+    >
+      <Label
+        title={item.title}
+        systemImage={item.symbol}
+        modifiers={[
+          lineLimit(1),
+          frame({ maxWidth: Infinity, alignment: 'leading' }),
+          contentShape(shapes.rectangle()),
+        ]}
+      />
+    </Button>
   );
-  if (!item.children) return label;
+  if (!item.children) return row;
   return (
     <DisclosureGroup
       isExpanded={state.expanded.has(item.id)}
       onIsExpandedChange={(isExpanded) => state.setExpanded(item.id, isExpanded)}
-      // The list doesn't see a tag on the label.
-      modifiers={[tag(item.id), id(item.id)]}
+      modifiers={[rowSelection(isSelected)]}
     >
-      <DisclosureGroup.Label>{label}</DisclosureGroup.Label>
+      <DisclosureGroup.Label>{row}</DisclosureGroup.Label>
       {item.children.map((child) => (
         <Branch key={child.id} item={child} state={state} />
       ))}

@@ -29,3 +29,9 @@ export const onHorizontalSizeClassChange = (
  * size class changes, because a SwiftUI `List` goes back to its top then.
  */
 export const keepRowVisible = (id: string) => createModifier('keepRowVisible', { id });
+
+/**
+ * Draws a list row as selected, for a `List` without a `selection`. Use it on every row, because a
+ * `DisclosureGroup` passes its own on to the rows inside it.
+ */
+export const rowSelection = (isSelected: boolean) => createModifier('rowSelection', { isSelected });

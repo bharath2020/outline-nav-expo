@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Settings } from 'react-native';
 
+import type { SplitViewLayout } from '@/split/adaptive-split-view';
+
 /** What draws the outline. */
 export type OutlineEngine = 'react-native' | 'expo-ui';
 
@@ -11,13 +13,10 @@ export type OutlineEngine = 'react-native' | 'expo-ui';
  */
 export type OutlineStyle = 'scrolling' | 'resizable';
 
-/** How the outline's column shares the window with the detail: the names of SwiftUI's styles. */
-export type SidebarLayout = 'automatic' | 'balanced' | 'prominentDetail';
-
 export type OutlineOptions = {
   engine: OutlineEngine;
   style: OutlineStyle;
-  layout: SidebarLayout;
+  layout: SplitViewLayout;
 };
 
 const KEY = 'outlineOptions';

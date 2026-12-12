@@ -21,6 +21,9 @@ public class SplitViewModifiersModule: Module {
       ViewModifierRegistry.register("keepRowVisible") { params, _, _ in
         RowRevealer(id: params["id"] as? String)
       }
+      ViewModifierRegistry.register("rowSelection") { params, _, _ in
+        RowSelection(isSelected: params["isSelected"] as? Bool ?? false)
+      }
     }
 
     OnDestroy {
@@ -28,6 +31,7 @@ public class SplitViewModifiersModule: Module {
       ViewModifierRegistry.unregister("toolbarSpacer")
       ViewModifierRegistry.unregister("onHorizontalSizeClassChange")
       ViewModifierRegistry.unregister("keepRowVisible")
+      ViewModifierRegistry.unregister("rowSelection")
     }
   }
 }
@@ -91,5 +95,13 @@ private struct RowRevealer: ViewModifier {
   private func reveal(with proxy: ScrollViewProxy) {
     // Waits until the list has its rows. Without an anchor, a row that is in view stays put.
     DispatchQueue.main.async { proxy.scrollTo(id) }
+  }
+}
+
+private struct RowSelection: ViewModifier {
+  let isSelected: Bool
+
+  func body(content: Content) -> some View {
+    content.listRowBackground(isSelected ? Capsule().fill(Color(.systemFill)) : nil)
   }
 }

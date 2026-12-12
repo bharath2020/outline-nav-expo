@@ -1,7 +1,9 @@
 import { Menu, Section, Toggle } from '@expo/ui/swift-ui';
 import { labelStyle } from '@expo/ui/swift-ui/modifiers';
 
-import type { OutlineEngine, OutlineOptions, OutlineStyle, SidebarLayout } from './outline-options';
+import type { SplitViewLayout } from '@/split/adaptive-split-view';
+
+import type { OutlineEngine, OutlineOptions, OutlineStyle } from './outline-options';
 
 const engines: Record<OutlineEngine, string> = {
   'react-native': 'React Native',
@@ -11,7 +13,7 @@ const outlineStyles: Record<OutlineStyle, string> = {
   scrolling: 'Scrolling',
   resizable: 'Resizable',
 };
-const layouts: Record<SidebarLayout, string> = {
+const layouts: Record<SplitViewLayout, string> = {
   automatic: 'Automatic',
   balanced: 'Side by Side',
   prominentDetail: 'Over Detail',

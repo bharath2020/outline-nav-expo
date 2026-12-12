@@ -58,7 +58,7 @@ function Branch({ item, depth, state, cutsTitles }: BranchProps) {
           item.children && [{ name: 'toggle', label: isExpanded ? 'Collapse' : 'Expand' }]
         }
         onAccessibilityAction={toggle}
-        onPress={() => state.select(item.id)}
+        onPress={() => state.open(item.id)}
         style={[styles.row, { paddingLeft: depth * INDENTATION }, isSelected && styles.selectedRow]}
       >
         {item.children ? (
