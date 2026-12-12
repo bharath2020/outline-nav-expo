@@ -96,6 +96,7 @@ private struct OutlineList: View {
     var body: some View {
         List(topic.items, children: \.children, selection: $selection) { item in
             Label(item.title, systemImage: item.symbol)
+                .lineLimit(1)
         }
         .listStyle(.sidebar)
         .navigationTitle(topic.title)

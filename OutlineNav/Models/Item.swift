@@ -49,6 +49,15 @@ extension Item {
             children: children
         )
     }
+
+    /// Builds a deep branch from a flat list: each page becomes the child of the one before it.
+    static func nested(_ top: Item, _ rest: Item...) -> Item {
+        ([top] + rest).reversed().reduce(nil as Item?) { child, page in
+            var page = page
+            if let child { page.children = [child] }
+            return page
+        } ?? top
+    }
 }
 
 extension [Item] {
