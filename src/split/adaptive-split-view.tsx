@@ -69,8 +69,10 @@ export function AdaptiveSplitView({
   showsSidebarToggle = true,
   onHome,
 }: AdaptiveSplitViewProps) {
-  const { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility } =
-    useColumns(compactColumn, onCompactColumnChange);
+  const { isCompact, changeSizeClass, visibility, setVisibility, requestVisibility } = useColumns(
+    compactColumn,
+    onCompactColumnChange,
+  );
   const isSidebarHidden = !isCompact && visibility === 'detailOnly';
 
   const home = onHome ? [<IconButton key="home" label="Home" icon="house" onPress={onHome} />] : [];

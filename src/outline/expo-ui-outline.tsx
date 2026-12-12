@@ -44,8 +44,9 @@ function Branch({ item, state }: { item: Item; state: OutlineState }) {
       onPress={() => state.open(item.id)}
       modifiers={[
         buttonStyle('plain'),
-        id(item.id),
         selection,
+        // A list can't scroll to an id inside a group's label, so a folder's id is on its group.
+        ...(item.children ? [] : [id(item.id)]),
         ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : []),
       ]}
     >
@@ -65,7 +66,7 @@ function Branch({ item, state }: { item: Item; state: OutlineState }) {
     <DisclosureGroup
       isExpanded={state.expanded.has(item.id)}
       onIsExpandedChange={(isExpanded) => state.setExpanded(item.id, isExpanded)}
-      modifiers={[selection]}
+      modifiers={[id(item.id), selection]}
     >
       <DisclosureGroup.Label>{row}</DisclosureGroup.Label>
       {item.children.map((child) => (

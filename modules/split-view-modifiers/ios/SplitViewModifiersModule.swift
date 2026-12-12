@@ -90,19 +90,15 @@ private struct RowRevealer: ViewModifier {
   func body(content: Content) -> some View {
     ScrollViewReader { proxy in
       content
-        .onAppear { center(with: proxy) }
-        .onChange(of: sizeClass) { _ in center(with: proxy) }
-        .onChange(of: id) { id in
-          // Without an anchor, a row that is in view stays put.
-          DispatchQueue.main.async { withAnimation { proxy.scrollTo(id) } }
-        }
+        .onAppear { reveal(id, with: proxy) }
+        .onChange(of: sizeClass) { _ in reveal(id, with: proxy) }
+        .onChange(of: id) { reveal($0, with: proxy) }
     }
   }
 
-  private func center(with proxy: ScrollViewProxy) {
-    // Waits until the list has its rows. Its height can still change after a fold, so the edge of
-    // the list would be too close.
-    DispatchQueue.main.async { proxy.scrollTo(id, anchor: .center) }
+  private func reveal(_ id: String?, with proxy: ScrollViewProxy) {
+    // Waits until the list has its rows. Without an anchor, a row that is in view stays put.
+    DispatchQueue.main.async { proxy.scrollTo(id) }
   }
 }
 
