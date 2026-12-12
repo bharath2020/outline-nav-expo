@@ -72,6 +72,8 @@ function open(id: string) {
 | `showsSidebarToggle` | On by default |
 | `onHome` | Shows a Home button. The button moves to the detail while the sidebar is hidden, and so does the toggle |
 
+While the sidebar is hidden, a pushed page's toolbar reads Home, sidebar toggle, Back, and then the page's own `leading` buttons. The system would put Back first, so `DetailScreen` hides it and shows its own. Like the system's, a tap goes back one page, a long press lists the earlier pages, and the swipe back works. With the sidebar open, and in a narrow window, the system's Back button shows.
+
 Each slot takes an Expo UI view. Put a React Native view in a `ReactNativeColumn`. `useSplitView()` tells a view in a slot whether the window shows one column.
 
 If the sidebar is an Expo UI `List`, don't give it a `selection`: SwiftUI empties the detail's stack each time that changes. Mark the row with the `rowSelection` modifier instead, as `src/outline/expo-ui-outline.tsx` does.

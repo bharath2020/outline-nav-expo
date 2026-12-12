@@ -17,7 +17,7 @@ import { useSplitView } from './split-view-context';
 import { ToolbarItems } from './toolbar-items';
 
 type DetailScreenProps = {
-  /** Only for the menu of a long press on the Back button. The toolbar doesn't show it. */
+  /** Only for the list of a long press on the Back button. The toolbar doesn't show it. */
   title: string;
   /** An Expo UI view. Put a React Native view in a `ReactNativeColumn`. */
   children: ReactNode;
