@@ -2,11 +2,11 @@ import ExpoModulesCore
 import ExpoUI
 import SwiftUI
 
-/// Adds the SwiftUI modifiers that this app's split view needs and @expo/ui 58 does not have to its
+/// Adds the SwiftUI modifiers that the split view needs and @expo/ui 58 does not have to its
 /// registry, so that any @expo/ui view can take them in `modifiers`.
-public class SplitViewModifiersModule: Module {
+public class AdaptiveSplitViewModule: Module {
   public func definition() -> ModuleDefinition {
-    Name("SplitViewModifiers")
+    Name("AdaptiveSplitView")
 
     OnCreate {
       ViewModifierRegistry.register("removeSidebarToggle") { _, _, _ in

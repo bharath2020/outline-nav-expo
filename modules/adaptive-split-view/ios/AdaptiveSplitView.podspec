@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
-  s.name           = 'SplitViewModifiers'
+  s.name           = 'AdaptiveSplitView'
   s.version        = '1.0.0'
-  s.summary        = 'SwiftUI split view modifiers that @expo/ui 58 does not have'
+  s.summary        = 'A left and a right pane with bar button items, for iPad and iPhone Duo'
   s.author         = ''
   s.homepage       = 'https://docs.expo.dev/modules/'
   s.license        = 'MIT'

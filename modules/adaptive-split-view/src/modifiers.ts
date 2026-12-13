@@ -2,7 +2,7 @@ import { createModifier, type ModifierConfig } from '@expo/ui/swift-ui/modifiers
 import { requireNativeModule } from 'expo';
 
 // Loads the native module, which registers the modifiers below with @expo/ui.
-requireNativeModule('SplitViewModifiers');
+requireNativeModule('AdaptiveSplitView');
 
 /** SwiftUI's `toolbar(removing: .sidebarToggle)`. Use it on a split view's sidebar column. */
 export const removeSidebarToggle = () => createModifier('removeSidebarToggle');

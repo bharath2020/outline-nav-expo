@@ -1,7 +1,6 @@
+import type { SplitViewLayout } from 'adaptive-split-view';
 import { useState } from 'react';
 import { Settings } from 'react-native';
-
-import type { SplitViewLayout } from '@/split/adaptive-split-view';
 
 /** What draws the outline. */
 export type OutlineEngine = 'react-native' | 'expo-ui';

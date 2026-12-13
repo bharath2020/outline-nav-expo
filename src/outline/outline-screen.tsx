@@ -1,3 +1,4 @@
+import { AdaptiveSplitView, Pane, PaneStack, type CompactPane } from 'adaptive-split-view';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { PlatformColor } from 'react-native';
@@ -5,13 +6,9 @@ import { PlatformColor } from 'react-native';
 import { ItemDetail } from '@/components/item-detail';
 import { pathTo } from '@/data/items';
 import { spaces, type SpaceId } from '@/data/spaces';
-import { AdaptiveSplitView, type CompactColumn } from '@/split/adaptive-split-view';
-import { DetailScreen } from '@/split/detail-screen';
-import { DetailStack } from '@/split/detail-stack';
-import { ReactNativeColumn } from '@/split/react-native-column';
 
 import { ExpoUIOutline } from './expo-ui-outline';
-import { OutlineMenu } from './outline-menu';
+import { outlineMenu } from './outline-menu';
 import { useOutlineOptions } from './outline-options';
 import { useOutlineState } from './outline-state';
 import { ReactNativeOutline } from './react-native-outline';
@@ -23,48 +20,47 @@ export function OutlineScreen({ spaceId, initialItemId }: OutlineScreenProps) {
   const { items, title } = spaces[spaceId];
   const { stack, changeStack, ...outline } = useOutlineState(items, initialItemId);
   const [options, changeOptions] = useOutlineOptions();
-  const [compactColumn, setCompactColumn] = useState<CompactColumn>('detail');
+  const [compactPane, setCompactPane] = useState<CompactPane>('right');
 
   const scrollsSideways = options.engine === 'react-native' && options.style === 'scrolling';
   const state = {
     ...outline,
     open: (id: string) => {
       outline.open(id);
-      setCompactColumn('detail');
+      setCompactPane('right');
     },
   };
 
   return (
     <AdaptiveSplitView
-      sidebarTitle={title}
-      sidebar={
-        options.engine === 'expo-ui' ? (
-          <ExpoUIOutline items={items} state={state} />
-        ) : (
-          <ReactNativeColumn>
+      left={
+        <Pane title={title} trailing={[outlineMenu(options, changeOptions)]} kind={options.engine}>
+          {options.engine === 'expo-ui' ? (
+            <ExpoUIOutline items={items} state={state} />
+          ) : (
             <ReactNativeOutline items={items} state={state} scrollsSideways={scrollsSideways} />
-          </ReactNativeColumn>
-        )
+          )}
+        </Pane>
       }
-      sidebarTrailing={[<OutlineMenu key="menu" options={options} onChange={changeOptions} />]}
-      detail={
-        <DetailStack
+      right={
+        <PaneStack
           stack={stack}
           onStackChange={changeStack}
-          renderScreen={(id) => {
+          renderPage={(id) => {
             const item = pathTo(id, items)?.at(-1);
             return (
-              <DetailScreen title={item?.title ?? ''}>
-                <ReactNativeColumn color={PlatformColor('systemGroupedBackground')}>
-                  <>{item && <ItemDetail item={item} onOpen={state.open} />}</>
-                </ReactNativeColumn>
-              </DetailScreen>
+              <Pane
+                title={item?.title ?? ''}
+                backgroundColor={PlatformColor('systemGroupedBackground')}
+              >
+                {item && <ItemDetail item={item} onOpen={state.open} />}
+              </Pane>
             );
           }}
         />
       }
-      compactColumn={compactColumn}
-      onCompactColumnChange={setCompactColumn}
+      compactPane={compactPane}
+      onCompactPaneChange={setCompactPane}
       layout={options.layout}
       isResizable={!scrollsSideways}
       onHome={() => router.back()}

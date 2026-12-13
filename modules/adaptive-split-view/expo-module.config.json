@@ -1,6 +1,6 @@
 {
   "platforms": ["apple"],
   "apple": {
-    "modules": ["SplitViewModifiersModule"]
+    "modules": ["AdaptiveSplitViewModule"]
   }
 }

@@ -1,7 +1,7 @@
 import type { NavigationSplitViewVisibility } from '@expo/ui/swift-ui';
 import { useEffect, useState } from 'react';
 
-import type { CompactColumn } from './adaptive-split-view';
+import type { CompactPane } from './adaptive-split-view';
 
 /**
  * Which columns the split view shows. Folding the window must not hide the sidebar.
@@ -12,8 +12,8 @@ import type { CompactColumn } from './adaptive-split-view';
  * waits a moment and is dropped when the size class changes.
  */
 export function useColumns(
-  compactColumn: CompactColumn,
-  onCompactColumnChange: (column: CompactColumn) => void,
+  compactPane: CompactPane,
+  onCompactPaneChange: (pane: CompactPane) => void,
 ) {
   // Unknown until the first event.
   const [isCompact, setIsCompact] = useState<boolean>();
@@ -31,11 +31,11 @@ export function useColumns(
 
   // A wide window must prefer the detail, or folding it would show the sidebar, or a detail with an
   // empty toolbar. SwiftUI asks for the sidebar each time the detail's stack goes back to its root.
-  // That request can't just be ignored: SwiftUI keeps it until this column changes.
-  const prefersWrongColumn = isCompact === false && compactColumn === 'sidebar';
+  // That request can't just be ignored: SwiftUI keeps it until this pane changes.
+  const prefersWrongPane = isCompact === false && compactPane === 'left';
   useEffect(() => {
-    if (prefersWrongColumn) onCompactColumnChange('detail');
-  }, [prefersWrongColumn, onCompactColumnChange]);
+    if (prefersWrongPane) onCompactPaneChange('right');
+  }, [prefersWrongPane, onCompactPaneChange]);
 
   const changeSizeClass = (value: boolean) => {
     // The first event in a wide window is not a change.

@@ -9,11 +9,9 @@ import {
   listStyle,
   shapes,
 } from '@expo/ui/swift-ui/modifiers';
+import { keepRowVisible, rowSelection, useSplitView } from 'adaptive-split-view';
 
 import type { Item } from '@/data/items';
-import { useSplitView } from '@/split/split-view-context';
-
-import { keepRowVisible, rowSelection } from '../../modules/split-view-modifiers';
 
 import type { OutlineState } from './outline-state';
 

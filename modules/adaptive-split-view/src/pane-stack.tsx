@@ -1,39 +1,39 @@
 import { NavigationDestination, NavigationStack } from '@expo/ui/swift-ui';
 import { useState, type ReactElement } from 'react';
 
-import { DetailStackContext } from './detail-stack-context';
+import { StackedPageContext } from './stacked-page-context';
 
-type DetailStackProps = {
-  /** The ids of the screens, from the root to the top one. The same id can be there twice. */
+export type PaneStackProps = {
+  /** The ids of the pages, from the root to the top one. The same id can be there twice. */
   stack: string[];
   /** Called with the remaining ids when the user goes back. */
   onStackChange: (stack: string[]) => void;
-  /** Renders the `DetailScreen` for an id. */
-  renderScreen: (id: string) => ReactElement;
+  /** Renders the `Pane` for an id. */
+  renderPage: (id: string) => ReactElement;
 };
 
-/** A native navigation stack for the detail column of an `AdaptiveSplitView`. */
-export function DetailStack({ stack, onStackChange, renderScreen }: DetailStackProps) {
+/** A native navigation stack for the right side of an `AdaptiveSplitView`. */
+export function PaneStack({ stack, onStackChange, renderPage }: PaneStackProps) {
   const [root, ...pushed] = stack;
 
-  // A popped screen stays mounted until the next push, or it would be blank while it slides away.
+  // A popped page stays mounted until the next push, or it would be blank while it slides away.
   const [mounted, setMounted] = useState(pushed);
   if (pushed.some((id, index) => id !== mounted[index])) setMounted(pushed);
 
-  const screens = [root, ...mounted];
+  const pages = [root, ...mounted];
   const [titles, setTitles] = useState<Record<string, string>>({});
 
   const renderAt = (id: string, depth: number) => (
-    <DetailStackContext
+    <StackedPageContext
       value={{
-        earlierTitles: screens.slice(0, depth).map((earlier) => titles[earlier] ?? ''),
+        earlierTitles: pages.slice(0, depth).map((earlier) => titles[earlier] ?? ''),
         goBackTo: (index) => onStackChange(stack.slice(0, index + 1)),
         setTitle: (title) =>
           setTitles((current) => (current[id] === title ? current : { ...current, [id]: title })),
       }}
     >
-      {renderScreen(id)}
-    </DetailStackContext>
+      {renderPage(id)}
+    </StackedPageContext>
   );
 
   return (
