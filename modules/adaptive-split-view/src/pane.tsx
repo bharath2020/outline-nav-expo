@@ -21,7 +21,10 @@ export type PaneProps = {
   children: ReactNode;
 } & (
   | {
-      /** What `children` is. React can't tell the two apart, so say so for an Expo UI view. */
+      /**
+       * What `children` is. React can't tell the two apart, and an Expo UI view without
+       * `expo-ui` crashes the app.
+       */
       kind?: 'react-native';
       /** Unlike the view's own background, it also fills the area behind the other pane and bars. */
       backgroundColor?: ColorValue;

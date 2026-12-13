@@ -105,7 +105,7 @@ While the left pane is hidden, Home and the toggle move to the right pane's bar.
 | --- | --- |
 | `title` | The left pane's bar shows it. For a page of a stack, it is the name in the Back button's list |
 | `children` | A React Native view, or an Expo UI view with the `kind` below |
-| `kind` | `react-native` (default) or `expo-ui`. React can't tell the two apart, so the pane has to be told |
+| `kind` | `react-native` (default) or `expo-ui`. React can't tell the two apart, so the pane has to be told. An Expo UI view without it crashes the app |
 | `leading`, `trailing` | Bar items, from left to right |
 | `backgroundColor` | For a React Native view. Unlike the view's own background, it also fills the area behind the other pane and the bars |
 
@@ -171,6 +171,8 @@ right={
 | `stack` | The ids of the pages, from the root to the top one. Add one to push |
 | `onStackChange` | Called with the remaining ids when the user goes back |
 | `renderPage` | Returns the `Pane` for an id |
+
+A page keeps its state after the user goes back, until another page is pushed. Open the same page again before that, and it is as the user left it.
 
 While the left pane is hidden, a pushed page's bar reads Home, sidebar toggle, Back, and then the page's own `leading` items. The system would put Back first, so the page hides it and shows its own. Like the system's, a tap goes back one page, a long press lists the earlier pages, and the swipe back works. With the left pane open, and in a narrow window, the system's Back button shows.
 
