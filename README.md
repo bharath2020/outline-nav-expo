@@ -1,6 +1,13 @@
-# Outline Nav (Expo)
+# Outline Nav
 
-An iPad and iPhone Duo app that browses four Confluence-style spaces. It is the Expo SDK 58 version of the native SwiftUI `ipad-outline-nav` sample. It is iOS only, and its data is mock data.
+This repository has two versions of the same app:
+
+- **Expo**: the Expo SDK 58 version, in the root folder. This README describes it.
+- **Native**: the SwiftUI version, in [`native`](native). See its [README](native/README.md).
+
+## Expo version
+
+An iPad and iPhone Duo app that browses four Confluence-style spaces. It is iOS only, and its data is mock data.
 
 | Part | Built with | Code |
 | --- | --- | --- |

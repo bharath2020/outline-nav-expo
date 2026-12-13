@@ -1,6 +1,7 @@
 # Outline Nav
 
-A small native SwiftUI app for iPad and iPhone. It uses mock data only.
+A small native SwiftUI app for iPad and iPhone. It uses mock data only. The
+[Expo version](../README.md) of the same app is in the root of this repository.
 
 - Four tabs, each a Confluence-style space of pages and folders (Engineering,
   Product, Design, Team Handbook), in a `TabView` with the
@@ -27,14 +28,14 @@ A small native SwiftUI app for iPad and iPhone. It uses mock data only.
 You need Xcode 27 or later and an iPad or iPhone simulator or device with
 iOS 27.0 or later.
 
-1. Open `OutlineNav.xcodeproj`.
+1. Open `native/OutlineNav.xcodeproj`.
 2. Select the **OutlineNav** scheme and a simulator.
 3. Press **Run** (⌘R).
 
 To run on a real iPad, first select your team in the target's
 **Signing & Capabilities** tab, and change the bundle identifier if necessary.
 
-To build from the command line:
+To build from the command line, in the `native` folder:
 
 ```sh
 xcodebuild -project OutlineNav.xcodeproj -scheme OutlineNav \
@@ -42,6 +43,8 @@ xcodebuild -project OutlineNav.xcodeproj -scheme OutlineNav \
 ```
 
 ## Code
+
+The paths are in `native/OutlineNav`.
 
 | File | Purpose |
 | --- | --- |
